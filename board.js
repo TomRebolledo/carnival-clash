@@ -146,6 +146,28 @@ async function revealContest(rolls){
   label.textContent=leaders.length===1?`${leaders[0].player.name} rolled highest: ${high}!`:`Highest roll tied: ${high}.`;
   if(!reducedMotion())await pause(650);
 }
+// Decode the authoritative result formats used by both the SQL and local engine.
+function actionDice(previous,next){
+  if(!previous?.ready||!next.ready||previous.phase!=="action"||next.phase!=="resolved")return [];
+  const event=String(next.last_event||"");
+  const double=previous.pending_kind==="challenge"&&[1,6].includes(Number(previous.pending_card));
+  const match=double?event.match(/(?:Rolled|Double Ring Toss:|Double Duck Pond:)\s*([1-6])\s+and\s+([1-6])\b/i):event.match(/(?:\brolled\s+|(?:Balloon Pop|High Striker Pro|Golden Ring Toss):\s*)([1-6])\b/i);
+  return match?match.slice(1).map(Number):[];
+}
+async function revealActionDice(values,player){
+  if(values.length===1){await revealDie(values[0],player.name);return;}
+  const panel=$("stage7-roll"),group=$("group-dice"),label=$("stage7-roll-label");
+  $("stage7-die").hidden=true;group.hidden=false;group.replaceChildren();panel.hidden=false;
+  label.textContent=`${player.name} rolling…`;
+  const dice=values.map((value,i)=>{
+    const item=document.createElement("div"),die=document.createElement("div"),name=document.createElement("span");
+    item.className="contest-player";die.className="stage7-die";die.setAttribute("role","img");name.textContent=`Die ${i+1}`;
+    item.append(die,name);group.append(item);return die;
+  });
+  if(!reducedMotion())for(let i=0;i<7;i++){dice.forEach((die,j)=>paintDie(die,(i+j*2)%6+1));await pause(75);}
+  dice.forEach((die,i)=>paintDie(die,values[i]));label.textContent=`${player.name} rolled ${values.join(" and ")}!`;
+  if(!reducedMotion())await pause(650);
+}
 function cardDetails(s){
   if(s.pending_kind==="challenge"&&cards[s.pending_card])return ["Challenge",...cards[s.pending_card]];
   const match=String(s.last_event||"").match(/Mystery Tent\. (.+?): ([+-]?\d+) tickets\./);
@@ -243,11 +265,15 @@ function refresh(){
       const rolls=contestRolls(next.last_event,next.players||[]);
       const contestChanged=previous?.ready&&next.ready&&rolls.length>1&&(previous.last_event!==next.last_event||previous.phase!==next.phase||JSON.stringify(previous.tiebreak_seats)!==JSON.stringify(next.tiebreak_seats));
       if(contestChanged){animating=true;actionKey=null;$("roll").disabled=true;$("actions").replaceChildren();try{await revealContest(rolls);}finally{animating=false;}}
+      const values=contestChanged?[]:actionDice(previous,next);
+      const actor=next.players.find(p=>Number(p.seat)===Number(previous?.current_seat));
+      const actionChanged=values.length>0&&!!actor;
+      if(actionChanged){animating=true;actionKey=null;$("roll").disabled=true;$("actions").replaceChildren();try{await revealActionDice(values,actor);}finally{animating=false;}}
       const details=cardDetails(next);
       const newCard=!!details&&!!previous&&JSON.stringify(cardDetails(previous))!==JSON.stringify(details);
       showCard(details,newCard);
       if(newCard&&!reducedMotion()){animating=true;$("roll").disabled=true;$("actions").querySelectorAll("button").forEach(b=>b.disabled=true);await pause(550);animating=false;}
-      if(next.phase==="move"||(!contestChanged&&previous?.last_event!==next.last_event&& !moved))$("stage7-roll").hidden=true;
+      if(next.phase==="move"||(!contestChanged&&!actionChanged&&previous?.last_event!==next.last_event&& !moved))$("stage7-roll").hidden=true;
       render(next);rewardChanges(previous,next);
       if(next.ready&&next.phase==="finished"&&next.players.some(p=>Number(p.seat)===Number(next.winner_seat))&&!new URLSearchParams(location.search).has("review")){
         const query=localMode?"local=1":`room=${encodeURIComponent(code)}`;
