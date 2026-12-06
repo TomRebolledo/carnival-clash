@@ -25,3 +25,17 @@ body{background:radial-gradient(circle at 10% 0,#ffe3a1,transparent 40%),#fff4db
 /* Stage 6.7: consistent compact logo and hidden empty board status */
 .shell>header .brand-logo{width:min(90%,200px);height:auto;max-width:100%}
 #status[hidden]{display:none!important}
+
+/* Stage 6.8: sliding room selector and embedded navigation */
+.mode-switch{position:relative;isolation:isolate;--mode-gap:9px;--mode-pad:6px;gap:var(--mode-gap);padding:var(--mode-pad)}
+.mode-switch::before{content:"";position:absolute;z-index:-1;top:var(--mode-pad);bottom:var(--mode-pad);left:var(--mode-pad);width:calc((100% - 2 * var(--mode-pad) - var(--mode-gap))/2);background:#48165f;border-radius:11px;box-shadow:0 3px 7px #32143e25;transition:transform .32s cubic-bezier(.22,.8,.25,1)}
+.mode-switch:has(#choose-join.selected)::before{transform:translateX(calc(100% + var(--mode-gap)))}
+.mode-switch .mode{position:relative;background:transparent;border-color:transparent;box-shadow:none;transition:color .25s,filter .15s}
+.mode-switch .mode.selected{background:transparent;border-color:transparent;box-shadow:none;color:#fff5db}
+@supports not selector(:has(*)){.mode-switch::before{display:none}.mode-switch .mode.selected{background:#48165f}}
+.action-panel:not([hidden]){animation:room-panel-enter .32s ease-out both}
+@keyframes room-panel-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.embedded-nav{margin:18px 0 0;padding-top:14px;border-top:1px solid #e9b64b;justify-content:center;gap:8px;flex-wrap:wrap}
+.panel .embedded-nav{margin:12px 0 16px;padding-top:0;border-top:0;justify-content:flex-start}
+.embedded-nav a{font-size:.85rem;padding:8px 12px}
+@media(prefers-reduced-motion:reduce){.mode-switch::before,.mode-switch .mode{transition:none!important}.action-panel:not([hidden]){animation:none}}
