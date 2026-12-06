@@ -145,3 +145,52 @@ input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{o
 @media(max-width:360px){.panel .game-footer-nav{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.ui-button .ui-face,.rules summary::after{transition:none!important;animation:none!important;transform:none!important}}
 .ui-button[hidden]{display:none!important}
+
+/* Stage 7.3 — consistent soft arcade depth, reserved for actionable controls. */
+:root{--arcade-surface:#fffdf5;--arcade-edge:#e9b64b;--arcade-depth:#cda75d;--arcade-panel-shadow:0 3px 0 #e9b64b44,0 10px 24px #48165f0b;--arcade-red:linear-gradient(#f44846,#c91f35);--arcade-purple:linear-gradient(#71377d,#48165f);--arcade-green:linear-gradient(#36ac75,#218453)}
+.card,.panel,#setup.card,#lobby.card{background:var(--arcade-surface);border-color:var(--arcade-edge);box-shadow:var(--arcade-panel-shadow)}
+.mode-switch{background:#f1dfef;box-shadow:none}
+.mode-switch::before{box-shadow:none}
+.mode-switch .mode,.mode-switch .mode:hover,.mode-switch .mode:active,.mode-switch .mode.selected{transform:none;filter:none;box-shadow:none;border-color:transparent;transition:color .25s;background:transparent}
+@supports not selector(:has(*)){.mode-switch .mode.selected{background:#48165f}}
+.ui-button.primary{--ui-bg:var(--arcade-red);--ui-pad:12px 15px}
+.ui-button.primary .ui-face{border:0;min-height:48px}
+.ui-button.local-link,.ui-button.top-nav,.top-nav .ui-button,.results-nav .ui-button{--ui-bg:linear-gradient(#fffdf5,#fff7e5);--ui-border:#e9b64b;--ui-shadow:#cda75d}
+#lobby .ui-button.secondary,.ui-button.board-link{--ui-bg:var(--arcade-purple)}
+#lobby .ui-button.secondary.copied{--ui-bg:var(--arcade-green)}
+.game-meta,.event-wrap,.local-play,#lobby .invite-section,.stats-page .metrics>div{box-shadow:none}
+.stats-page .metrics>div{background:#fff0c9}
+.round-progress{height:7px;border-radius:99px;background:#e8d8ad;overflow:hidden;margin:9px 0;--round-progress:0%}
+.round-progress>span{display:block;height:100%;width:var(--round-progress);border-radius:inherit;background:linear-gradient(90deg,#71377d,#a15baa);transition:width .3s ease}
+@media(prefers-reduced-motion:reduce){.round-progress>span,.mode-switch .mode{transition:none!important}}
+
+/* Stage 7.4: adaptive Modern / Midnight Carnival. */
+:root{color-scheme:light;--page:#f2eee9;--arcade-surface:#fff;--arcade-edge:#ded5cb;--ink:#35233f;--purple:#794b91;--muted:#796c80;--line:#ded5cb;--warm:#f5eee3;--soft:#f0ebf5;--track:#e0d5c7;--accent:#794b91;--selected:#794b91;--selected-ink:#fff;--red-top:#e94b56;--red-bottom:#ce3043;--red-depth:#942337;--green-top:#36ac75;--green-bottom:#218453;--green-depth:#155b3c;--error:#a42e40;--success:#246744;--arcade-panel-shadow:0 8px 28px #35233f0d;--arcade-red:linear-gradient(var(--red-top),var(--red-bottom));--arcade-purple:linear-gradient(#9564aa,#794b91);--arcade-green:linear-gradient(var(--green-top),var(--green-bottom))}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#181322;--arcade-surface:#292135;--arcade-edge:#483b57;--ink:#fff1dc;--purple:#eab956;--muted:#bfb0cb;--line:#483b57;--warm:#382c43;--soft:#35283f;--track:#594961;--accent:#eab956;--selected:#eab956;--selected-ink:#292135;--red-top:#ef5965;--red-bottom:#d63b4d;--red-depth:#932439;--green-top:#36ac75;--green-bottom:#218453;--error:#ff9da8;--success:#8ee1ad;--arcade-panel-shadow:0 8px 28px #0003;--arcade-purple:linear-gradient(#82539d,#633b80)}}
+html,body{background:var(--page);color:var(--ink)}
+.card,.panel,#setup.card,#lobby.card{background:var(--arcade-surface);border:1px solid var(--arcade-edge);box-shadow:var(--arcade-panel-shadow)}
+.card h2,.panel h2,.local-info h3,#actions h3{color:var(--ink)}
+.section-kicker,.overline,.event-wrap .overline,#room-code{color:var(--accent)}
+.intro,.hint,#turn,.local-info p,.local-divider,footer,.stats-page footer,.metrics span,.history-item small{color:var(--muted)}
+.mode-switch,.local-play,#lobby .invite-section,.event-wrap,.rules,#status{background:var(--soft);color:var(--ink)}
+.mode-switch::before{background:var(--selected)}.mode-switch .mode{color:var(--muted)}.mode-switch .mode.selected{color:var(--selected-ink)}
+@supports not selector(:has(*)){.mode-switch .mode.selected{background:var(--selected)}}
+input{background:var(--arcade-surface);color:var(--ink);border-color:var(--line)}input::placeholder{color:var(--muted)}input:focus{border-color:var(--accent);outline-color:var(--accent)}
+input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline-color:var(--accent)}
+#lobby .room-code{background:var(--arcade-surface);border-color:var(--line);color:var(--accent)}#lobby .pill,#lobby .count,.local-icon{background:var(--warm);color:var(--ink)}
+.local-divider::before,.local-divider::after{background:var(--line)}
+.game-meta,.stage7-roll,.stats-page .metrics>div,#players li.is-active{background:var(--warm);border-color:var(--line);color:var(--ink);box-shadow:none}
+.event-wrap{border-left-color:var(--accent)}.round-progress,.stats-page .bar{background:var(--track)}.round-progress>span,.stats-page .bar>div{background:var(--accent)}
+.score-head,h3,#players li:not(.is-active),#lobby #players-list li,.panel .game-footer-nav,.stats-page .table-wrap,th,td,.history-item{border-color:var(--line)}
+.rules summary,.stats-page .metrics strong,.stats-page th{color:var(--ink)}.stats-page th,.stats-page tbody tr:nth-child(even){background:var(--soft)}
+.board-wrap{box-shadow:var(--arcade-panel-shadow)}
+.primary,.controls>button{--face-top:var(--red-top);--face-bottom:var(--red-bottom);--face-shadow:var(--red-depth)}
+#actions button{--face-top:var(--green-top);--face-bottom:var(--green-bottom);--face-shadow:var(--green-depth)}
+.ui-button.primary{--ui-bg:var(--arcade-red);--ui-shadow:var(--red-depth)}
+.ui-button.local-link{--ui-bg:var(--arcade-surface);--ui-border:var(--line);--ui-shadow:var(--track);--ui-color:var(--ink)}
+#message{color:var(--error)}#message.ok,.success{color:var(--success)}.success{background:var(--soft)}
+/* Navigation is not a gameplay action. */
+.top-nav a,.results-nav a,#lobby .text-button{display:flex;align-items:center;justify-content:center;gap:7px;background:transparent;border:0;box-shadow:none;border-radius:8px;color:var(--muted);font-weight:650;text-decoration:none;padding:10px 6px;min-height:44px;transition:background-color .15s,color .15s;transform:none;filter:none}
+.top-nav a:hover,.results-nav a:hover,#lobby .text-button:hover{background:var(--soft);color:var(--ink);border:0;box-shadow:none;transform:none;filter:none}
+.top-nav a:active,.results-nav a:active,#lobby .text-button:active{background:var(--warm);transform:none;box-shadow:none}
+.nav-icon{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

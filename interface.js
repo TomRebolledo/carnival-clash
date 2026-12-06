@@ -1,5 +1,5 @@
 // Shared stationary hit targets; preserve existing gameplay button implementation.
-const uiSelector='.primary, #lobby .secondary, .local-link, .top-nav a, .results-nav a, .board-link, .text-button, .mode';
+const uiSelector='.primary, #lobby .secondary, .local-link, .board-link';
 function prepareFace(el){
   if(el.querySelector(':scope > .ui-face'))return;
   const face=document.createElement('span');face.className='ui-face';
