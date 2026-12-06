@@ -208,3 +208,11 @@ input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{o
 .board .pawn.board-token.active-pawn{outline:2px solid #ffdc50;outline-offset:2px;z-index:4;box-shadow:0 0 0 1.5px #21172a,0 0 0 5px #21172a,0 3px 6px #0009}
 .board .pawn.board-token.token-in-motion{z-index:6}
 .board .pawn.board-token.my-pawn::after{font-size:8px;bottom:100%;top:auto;transform:translate(-50%,-4px)}
+
+/* Stage 7.9: unified round and event panel, natural heading spacing. */
+.room-head h2,.room-head h2 #room-code{letter-spacing:normal;font-kerning:normal;font-weight:inherit}
+.room-head h2{font-weight:800}
+#lobby .room-code{letter-spacing:normal;font-kerning:normal}
+.game-meta #event{border:0;border-top:1px solid var(--line);border-radius:0;padding:9px 0 0;margin:9px 0 2px;min-height:0;color:var(--ink);line-height:1.45;overflow-wrap:anywhere}
+.game-meta #event:empty{display:none}
+.game-meta #turn{margin-top:5px}

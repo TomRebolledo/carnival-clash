@@ -199,8 +199,8 @@ function render(s){
   progress.setAttribute("aria-valuenow",String(percent));
   progress.setAttribute("aria-valuetext",total?`Round ${current} of ${total}`:"Waiting for game");
   const active=s.players.find(p=>p.seat===s.current_seat);
-  $("turn").textContent=s.ready?(s.phase==="finished"?`Winner: ${s.players.find(p=>p.seat===s.winner_seat)?.name||"Unknown"}`:s.phase==="tie"?"Tie for first! Tiebreak required.":`Current turn: ${active?.name||"Unknown"} (${s.phase})`):"Preparing the game board…";
-  $("event").textContent=s.ready?namedEvent(s.last_event,s.players):"";
+  $("turn").textContent=s.ready?(s.phase==="finished"?`Winner: ${s.players.find(p=>p.seat===s.winner_seat)?.name||"Unknown"}`:s.phase==="tie"?"Tie for first! Tiebreak required.":`Current turn: ${active?.name||"Unknown"}`):"Preparing the game board…";
+  $("event").textContent=s.ready?namedEvent(s.last_event,s.players).replace(/^Round\s+\d+(?:\s+of\s+\d+)?[.!:]\s*/i, ""):"";
   $("roll").disabled=busy||!s.ready||s.status!=="playing"||s.phase!=="move"||s.my_seat!==s.current_seat;
   makeActions(s);
   status(s.status!=="playing"?"Room has not started.":s.ready?"":"Preparing the game board…");
