@@ -43,3 +43,12 @@ body{background:radial-gradient(circle at 10% 0,#ffe3a1,transparent 40%),#fff4db
 /* Stage 6.9: integrated room forms */
 #setup .action-panel{background:transparent;border:0;box-shadow:none;border-radius:0;padding:0;margin-top:14px}
 #setup .action-panel[hidden]{display:none!important}
+
+/* Stage 6.10: one continuous viewport background and shared primary feedback. */
+html{min-height:100%;background:#fff4db}
+body{min-height:100vh;min-height:100dvh;background-repeat:no-repeat;background-size:100% 100%;}
+.primary,.controls>button{transition:filter .15s,transform .15s,box-shadow .15s}
+.primary:hover:not(:disabled),.controls>button:hover:not(:disabled){filter:brightness(1.07)}
+.primary:active:not(:disabled),.controls>button:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 #861c35}
+.primary:disabled,.controls>button:disabled{opacity:.5;cursor:not-allowed;transform:none;filter:none}
+@media(prefers-reduced-motion:reduce){.primary,.controls>button{transition:none!important}}

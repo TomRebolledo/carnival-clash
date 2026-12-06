@@ -34,6 +34,7 @@ let roomCode = null;
 let busy = false;
 let refreshTimer = null;
 let refreshing = false;
+let canStart = false;
 
 function message(text, good = false) {
   $("message").textContent = text;
@@ -41,9 +42,10 @@ function message(text, good = false) {
 }
 function setBusy(value) {
   busy = value;
-  ["create-room", "join-room", "start-game"].forEach(id => {
+  ["create-room", "join-room"].forEach(id => {
     $(id).disabled = value;
   });
+  $("start-game").disabled = value || !canStart;
 }
 function getName() {
   const name = $("player-name").value.trim();
@@ -97,6 +99,8 @@ async function joinRoom() {
   });
 }
 async function enterLobby(code) {
+  canStart = false;
+  $("start-game").disabled = true;
   roomCode = code;
   $("setup").hidden = true;
   $("lobby").hidden = false;
@@ -130,7 +134,8 @@ async function refreshLobby() {
     }
     const waiting = lobby.status === "waiting";
     $("start-game").hidden = !waiting || !lobby.is_host;
-    $("start-game").disabled = busy || lobby.players.length < 2;
+    canStart = waiting && lobby.is_host && lobby.players.length >= 2;
+    $("start-game").disabled = busy || !canStart;
     $("host-message").textContent = waiting
       ? (lobby.is_host
           ? "You are the host. Start when at least two players have joined."
@@ -146,12 +151,15 @@ async function refreshLobby() {
     }
   } catch (err) {
     console.error(err);
+    canStart = false;
+    $("start-game").disabled = true;
     message(err.message || "Unable to refresh the lobby.");
   } finally {
     refreshing = false;
   }
 }
 async function startRoom() {
+  if (!canStart || busy || !roomCode) return;
   await perform(async () => {
     await rpc("start_carnival_game", { p_code: roomCode });
     await refreshLobby();
@@ -177,6 +185,8 @@ $("copy-link").addEventListener("click", () => {
 $("leave-view").addEventListener("click", () => {
   clearInterval(refreshTimer);
   refreshTimer = null;
+  canStart = false;
+  $("start-game").disabled = true;
   roomCode = null;
   $("lobby").hidden = true;
   $("setup").hidden = false;
