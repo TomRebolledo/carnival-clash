@@ -111,15 +111,40 @@ const reducedMotion=()=>document.hidden||matchMedia("(prefers-reduced-motion: re
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const pipPositions=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
 function showDie(value){
-  const die=$("stage7-die");die.replaceChildren();
+  const die=$("stage7-die");paintDie(die,value);
+}
+function paintDie(die,value){die.replaceChildren();
   for(let i=0;i<9;i++){const pip=document.createElement("span");if(pipPositions[value].includes(i))pip.className="pip";die.append(pip);}
   die.setAttribute("aria-label",`Die: ${value}`);
 }
 async function revealDie(value,name){
-  const panel=$("stage7-roll");panel.hidden=false;$("stage7-roll-label").textContent=`${name} rolled…`;
+  const panel=$("stage7-roll");$("group-dice").hidden=true;$("stage7-die").hidden=false;panel.hidden=false;$("stage7-roll-label").textContent=`${name} rolled…`;
   if(!reducedMotion())for(let i=0;i<7;i++){showDie(i%6+1);await pause(75);}
   showDie(value);$("stage7-roll-label").textContent=`${name} rolled ${value}!`;
   if(!reducedMotion())await pause(350);
+}
+function contestRolls(event,players){
+  const found=new Map();
+  for(const m of String(event||"").matchAll(/(?:Player\s+([1-4])\s+rolled\s+([1-6])\b|\bP([1-4])=([1-6])\b)/gi)){
+    const seat=Number(m[1]||m[3]),value=Number(m[2]||m[4]);
+    const player=players.find(p=>Number(p.seat)===seat);if(player)found.set(seat,{player,value});
+  }
+  return [...found.values()];
+}
+async function revealContest(rolls){
+  const panel=$("stage7-roll"),group=$("group-dice"),label=$("stage7-roll-label");
+  $("stage7-die").hidden=true;group.hidden=false;group.replaceChildren();panel.hidden=false;
+  label.textContent="Players rolling…";
+  const items=rolls.map(({player,value})=>{
+    const item=document.createElement("div"),die=document.createElement("div"),name=document.createElement("span");
+    item.className="contest-player";die.className="stage7-die";die.setAttribute("role","img");name.textContent=player.name;
+    item.append(die,name);group.append(item);return {item,die,player,value};
+  });
+  if(!reducedMotion())for(let i=0;i<7;i++){items.forEach(({die},j)=>paintDie(die,(i+j*2)%6+1));await pause(75);}
+  const high=Math.max(...rolls.map(r=>r.value)),leaders=items.filter(r=>r.value===high);
+  items.forEach(({item,die,value})=>{paintDie(die,value);item.classList.toggle("contest-high",value===high);});
+  label.textContent=leaders.length===1?`${leaders[0].player.name} rolled highest: ${high}!`:`Highest roll tied: ${high}.`;
+  if(!reducedMotion())await pause(650);
 }
 function cardDetails(s){
   if(s.pending_kind==="challenge"&&cards[s.pending_card])return ["Challenge",...cards[s.pending_card]];
@@ -215,11 +240,14 @@ function refresh(){
       const moved=previous?.ready&&next.ready&&JSON.stringify(previous.positions)!==JSON.stringify(next.positions);
       if(moved){$("stage7-card").hidden=true;}
       try{await animateMovement(previous,next);}catch(e){console.warn("Animation skipped",e);}
+      const rolls=contestRolls(next.last_event,next.players||[]);
+      const contestChanged=previous?.ready&&next.ready&&rolls.length>1&&(previous.last_event!==next.last_event||previous.phase!==next.phase||JSON.stringify(previous.tiebreak_seats)!==JSON.stringify(next.tiebreak_seats));
+      if(contestChanged){animating=true;actionKey=null;$("roll").disabled=true;$("actions").replaceChildren();try{await revealContest(rolls);}finally{animating=false;}}
       const details=cardDetails(next);
       const newCard=!!details&&!!previous&&JSON.stringify(cardDetails(previous))!==JSON.stringify(details);
       showCard(details,newCard);
       if(newCard&&!reducedMotion()){animating=true;$("roll").disabled=true;$("actions").querySelectorAll("button").forEach(b=>b.disabled=true);await pause(550);animating=false;}
-      if(next.phase==="move")$("stage7-roll").hidden=true;
+      if(next.phase==="move"||(!contestChanged&&previous?.last_event!==next.last_event&& !moved))$("stage7-roll").hidden=true;
       render(next);rewardChanges(previous,next);
     }catch(e){console.error(e);status(e.message||"Unable to load board.");}
     finally{refreshing=false;pendingRefresh=null;}
