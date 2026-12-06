@@ -23,6 +23,8 @@ const cards = {
   10:["Carnival Showdown","Everyone rolls. Unique highest roll wins 3 tickets; tied highest awards nothing."]
 };
 let busy=false, refreshing=false, latest=null, animating=false;
+let pendingRefresh=null, actionKey=null;
+function stateKey(s){return JSON.stringify([s.ready,s.status,s.phase,s.current_seat,s.my_seat,s.round_number,s.pending_kind,s.pending_card,s.tiebreak_seats,s.players.map(p=>[p.seat,p.name])]);}
 const positions = [[15,18],[38.5,18],[61.5,18],[85,18],[85,39],[85,60],[85,86],[62,90],[38,90],[14,86],[14,60],[14,39]];
 function status(message){const el=$("status");el.textContent=message;el.hidden=!message;}
 function drawBoard(){
@@ -52,6 +54,9 @@ function addButton(label,fn){
   b.addEventListener("click",()=>act(fn));$("actions").append(b);
 }
 function makeActions(s){
+  const key=stateKey(s);
+  if(actionKey===key){$("actions").querySelectorAll("button").forEach(b=>b.disabled=busy);return;}
+  actionKey=key;
   $("actions").replaceChildren();
   if(!s.ready||s.status!=="playing")return;
   if(s.phase==="finished")return;
@@ -100,7 +105,7 @@ async function animateMovement(previous,s){
   if(!positions[from]||!positions[to]||steps<1||steps>6||previous.current_seat!==p.seat||previous.phase!=="move")return;
   const board=$("board"),original=board.querySelector(`.pawn[data-seat="${p.seat}"]`);
   if(!original||!Element.prototype.animate)return;
-  animating=true;$("roll").disabled=true;$("actions").replaceChildren();
+  animating=true;actionKey=null;$("roll").disabled=true;$("actions").replaceChildren();
   $("event").textContent=`${p.name} rolled ${steps} — moving to ${spaces[to][0]}…`;
   const moving=document.createElement("div");moving.className="pawn moving-pawn";moving.style.backgroundColor=p.color;
   const br=board.getBoundingClientRect(),pr=original.getBoundingClientRect();
@@ -138,19 +143,34 @@ function render(s){
   makeActions(s);
   status(s.status!=="playing"?"Room has not started.":s.ready?"":"Preparing the game board…");
 }
-async function refresh(){
-  if(!client||!code||refreshing||busy)return;
+function refresh(){
+  if(pendingRefresh)return pendingRefresh;
+  if(!client||!code||busy)return Promise.resolve();
   refreshing=true;
-  try{const next=await rpc("get_carnival_board",{p_code:code});try{await animateMovement(latest,next);}catch(e){console.warn("Animation skipped",e);}render(next);}
-  catch(e){console.error(e);status(e.message||"Unable to load board.");}
-  finally{refreshing=false;}
+  pendingRefresh=(async()=>{
+    try{const next=await rpc("get_carnival_board",{p_code:code});
+      try{await animateMovement(latest,next);}catch(e){console.warn("Animation skipped",e);}
+      render(next);
+    }catch(e){console.error(e);status(e.message||"Unable to load board.");}
+    finally{refreshing=false;pendingRefresh=null;}
+  })();
+  return pendingRefresh;
 }
 async function act(fn){
-  if(busy||animating||refreshing)return;busy=true;$("roll").disabled=true;
+  if(busy||animating||!latest)return;
+  const expected=stateKey(latest);
+  busy=true;$("roll").disabled=true;
   document.querySelectorAll("#actions button").forEach(b=>b.disabled=true);
-  try{await fn();busy=false;await refresh();}
-  catch(e){console.error(e);status(e.message||"Action failed.");busy=false;await refresh();}
-
+  let failure=null;
+  try{
+    if(pendingRefresh)await pendingRefresh;
+    if(stateKey(latest)===expected)await fn();
+  }catch(e){console.error(e);failure=e.message||"Action failed.";}
+  finally{
+    busy=false;
+    await refresh();
+    if(failure)status(failure);
+  }
 }
 $("roll").addEventListener("click",()=>act(()=>rpc("carnival_game_action",{p_code:code,p_action:"move"})));
 $("results-link").href = `results.html?room=${encodeURIComponent(code)}`;

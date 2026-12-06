@@ -69,3 +69,13 @@ body{min-height:100vh;min-height:100dvh;background-repeat:no-repeat;background-s
 #actions button{background:linear-gradient(#36ac75,#218453);box-shadow:0 4px 0 #155b3c;color:white;transition:filter .15s,transform .15s,box-shadow .15s}
 #actions button:hover:not(:disabled){filter:brightness(1.07)}#actions button:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 #155b3c}#actions button:disabled{opacity:.5;cursor:not-allowed;transform:none;filter:none}
 @media(prefers-reduced-motion:reduce){#actions button,#lobby .secondary,.local-link{transition:none!important}}
+
+/* Stage 6.12: stable touch targets and accessible home navigation */
+.brand-home{display:inline-block;width:min(90%,200px);line-height:0;cursor:pointer;border-radius:12px;transition:filter .15s}
+.shell>header .brand-home .brand-logo{width:100%;height:auto}
+.brand-home:focus-visible{outline:3px solid #71377d;outline-offset:5px}
+@media(hover:hover) and (pointer:fine){.brand-home:hover{filter:brightness(1.07)}}
+.controls button,.primary,#actions button{touch-action:manipulation}
+.controls>button:active:not(:disabled),#actions button:active:not(:disabled){transform:none;box-shadow:0 2px 0 #861c35}
+#actions button:active:not(:disabled){box-shadow:0 2px 0 #155b3c}
+@media(prefers-reduced-motion:reduce){.brand-home{transition:none}}
