@@ -202,3 +202,9 @@ input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{o
 /* Stage 7.6: square artwork cells with dedicated pawn lanes. */
 .board .pawns{display:flex;flex-wrap:nowrap;gap:4px}.board .pawn:only-child{grid-column:auto}.board .pawn{width:clamp(14px,2.3vw,25px);height:clamp(14px,2.3vw,25px)}.board .pawn.my-pawn::after{top:auto;bottom:100%;transform:translate(-50%,-5px)}
 #local-form{display:grid;gap:12px}#local-form #names{display:grid;gap:8px}#local-form select{font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+
+/* 7.7: persistent, board-relative tokens; no layout handoff. */
+.board .pawn.board-token{position:absolute;transform:translate(-50%,-50%);width:5.1%;height:auto;aspect-ratio:1;min-width:0;min-height:0;margin:0;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1.5px #21172a,0 3px 5px #0009,inset 0 2px 3px #ffffff66;z-index:3;transition:none;pointer-events:none;font-size:clamp(9px,1.4vw,15px)}
+.board .pawn.board-token.active-pawn{outline:2px solid #ffdc50;outline-offset:2px;z-index:4;box-shadow:0 0 0 1.5px #21172a,0 0 0 5px #21172a,0 3px 6px #0009}
+.board .pawn.board-token.token-in-motion{z-index:6}
+.board .pawn.board-token.my-pawn::after{font-size:8px;bottom:100%;top:auto;transform:translate(-50%,-4px)}

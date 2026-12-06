@@ -26,24 +26,20 @@ const cards = {
 let busy=false, refreshing=false, latest=null, animating=false;
 let pendingRefresh=null, actionKey=null, latestScores=null;
 function stateKey(s){return JSON.stringify([s.ready,s.status,s.phase,s.current_seat,s.my_seat,s.round_number,s.pending_kind,s.pending_card,s.tiebreak_seats,s.players.map(p=>[p.seat,p.name])]);}
-const positions = [[15,23.5],[38.33,23.5],[61.67,23.5],[85,23.5],[85,46.83],[85,70.17],[85,93.5],[61.67,93.5],[38.33,93.5],[15,93.5],[15,70.17],[15,46.83]];
+const positions = [[15,15],[38.333,15],[61.667,15],[85,15],[85,38.333],[85,61.667],[85,85],[61.667,85],[38.333,85],[15,85],[15,61.667],[15,38.333]];
+// Stable seat-specific offsets keep tokens apart even when sharing a tile.
+function pawnPoint(space,seat){const [x,y]=positions[space];const offsets=[[-4,4],[4,4],[-4,-3],[4,-3]];const [dx,dy]=offsets[Number(seat)-1]||[0,0];return [x+dx,y+dy];}
+function placePawn(el,space,seat){const [x,y]=pawnPoint(space,seat);el.style.left=x+'%';el.style.top=y+'%';}
 function status(message){const el=$("status");el.textContent=message;el.hidden=!message;}
 function drawBoard(){
   const board = $("board");
   board.replaceChildren();
   const artwork = document.createElement("img");
   artwork.className = "board-art";
-  artwork.src = "carnival-board-digital.svg?v=7.6";
+  artwork.src = "carnival-board-digital.svg?v=7.7";
   artwork.alt = "Carnival Clash illustrated board, twelve spaces clockwise from Entrance";
   board.append(artwork);
-  // Centers in the actual artwork, expressed as percentages.
 
-  positions.forEach(([x,y],index)=>{
-    const pawns=document.createElement("div");
-    pawns.className="pawns";pawns.id=`pawns-${index}`;
-    pawns.style.left=`${x}%`;pawns.style.top=`${y}%`;
-    pawns.setAttribute("aria-label",spaces[index][0]);board.append(pawns);
-  });
 }
 async function rpc(name,args){if(localMode)return name==="get_carnival_board"?LocalCarnival.get():LocalCarnival.action(args);const {data,error}=await client.rpc(name,args);if(error)throw error;return data;}
 async function signIn(){
@@ -97,11 +93,19 @@ function makeActions(s){
   }
 }
 function paintPawns(s){
-  document.querySelectorAll(".pawns").forEach(el=>el.replaceChildren());
+  const board=$("board"), keep=new Set();
   if(s.ready&&Array.isArray(s.positions))s.players.forEach(p=>{
-    const target=$(`pawns-${s.positions[p.seat-1]}`);if(!target)return;
-    const pawn=document.createElement("div");pawn.className="pawn";pawn.style.backgroundColor=p.color;pawn.title=p.name;pawn.dataset.seat=p.seat;pawn.textContent=p.seat;if(!localMode&&p.seat===s.my_seat)pawn.classList.add("my-pawn");pawn.setAttribute("aria-label",p.name);if(p.seat===s.current_seat&&s.phase!=="finished")pawn.classList.add("active-pawn");target.append(pawn);
+    const space=s.positions[p.seat-1];if(!positions[space])return;
+    const seat=String(p.seat);keep.add(seat);
+    let pawn=board.querySelector(`.pawn[data-seat="${seat}"]`);
+    if(!pawn){pawn=document.createElement("div");pawn.className="pawn board-token";pawn.dataset.seat=seat;board.append(pawn);}
+    pawn.style.backgroundColor=p.color;pawn.title=p.name;pawn.textContent=seat;
+    pawn.setAttribute("aria-label",`${p.name}, ${spaces[space][0]}`);
+    pawn.classList.toggle("my-pawn",!localMode&&p.seat===s.my_seat);
+    pawn.classList.toggle("active-pawn",p.seat===s.current_seat&&s.phase!=="finished");
+    placePawn(pawn,space,p.seat);
   });
+  board.querySelectorAll(".board-token").forEach(el=>{if(!keep.has(el.dataset.seat))el.remove();});
 }
 const reducedMotion=()=>document.hidden||matchMedia("(prefers-reduced-motion: reduce)").matches;
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -149,19 +153,21 @@ async function animateMovement(previous,s){
   if(!original||!Element.prototype.animate)return;
   animating=true;actionKey=null;$("roll").disabled=true;$("actions").replaceChildren();
   $("event").textContent=`${p.name} rolled ${steps} — moving to ${spaces[to][0]}…`;
-  await revealDie(steps,p.name);
-  const moving=document.createElement("div");moving.className="pawn moving-pawn";moving.style.backgroundColor=p.color;moving.textContent=p.seat;moving.classList.add("active-pawn");if(!localMode&&p.seat===s.my_seat)moving.classList.add("my-pawn");
-  const br=board.getBoundingClientRect(),pr=original.getBoundingClientRect();
-  moving.style.left=`${(pr.left+pr.width/2-br.left)/br.width*100}%`;moving.style.top=`${(pr.top+pr.height/2-br.top)/br.height*100}%`;
-  original.style.visibility="hidden";board.append(moving);
   try{
+    await revealDie(steps,p.name);
+    original.classList.add("token-in-motion");
+    placePawn(original,from,p.seat);
     for(let i=1;i<=steps;i++){
-      const [x,y]=positions[(from+i)%12],left=`${x}%`,top=`${y}%`;
-      const a=moving.animate([{left:moving.style.left,top:moving.style.top,transform:"translate(-50%,-50%)"},{left,top,transform:"translate(-50%,-85%) scale(1.15)",offset:.65},{left,top,transform:"translate(-50%,-50%)"}],{duration:450,easing:"ease-in-out",fill:"forwards"});
-      await a.finished;moving.style.left=left;moving.style.top=top;a.cancel();
+      const [x,y]=pawnPoint((from+i)%12,p.seat),left=`${x}%`,top=`${y}%`;
+      const a=original.animate([
+        {left:original.style.left,top:original.style.top,transform:"translate(-50%,-50%)"},
+        {left,top,transform:"translate(-50%,-50%)"}
+      ],{duration:450,easing:"ease-in-out",fill:"forwards"});
+      try{await a.finished;}finally{original.style.left=left;original.style.top=top;a.cancel();}
     }
     const marker=document.createElement("div");marker.className="landing-flash";marker.style.left=`${positions[to][0]}%`;marker.style.top=`${positions[to][1]}%`;board.append(marker);setTimeout(()=>marker.remove(),850);
-  }finally{moving.remove();original.style.visibility="";animating=false;}
+  }finally{placePawn(original,to,p.seat);original.classList.remove("token-in-motion");animating=false;}
+
 }
 function namedEvent(event, players){
   return String(event || "").replace(/\bplayer\s+([1-4])\b/gi, (match, seat) => players.find(p => Number(p.seat) === Number(seat))?.name || match);
