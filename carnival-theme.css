@@ -245,3 +245,11 @@ input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{o
 .panel .game-footer-nav,.results-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .panel .game-footer-nav a,.results-nav a{flex:1 1 auto;white-space:nowrap}
 @media(max-width:360px){.panel .game-footer-nav a,.results-nav a{flex:1 1 100%}}
+
+/* Stage 8.2.2: equal destination columns; hidden links do not occupy space. */
+.panel .game-footer-nav,.results-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:center;justify-content:stretch}
+.panel .game-footer-nav:has(>a[hidden]),.results-nav:has(>a[hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel .game-footer-nav a,.results-nav a{min-width:0;white-space:normal;text-align:center;justify-content:center;overflow-wrap:normal}
+.panel .game-footer-nav a:first-child,.results-nav a:first-child{justify-content:flex-start;text-align:left}
+.panel .game-footer-nav a:last-child,.results-nav a:last-child,.results-nav a:nth-last-child(2):has(+a[hidden]){justify-content:flex-end;text-align:right}
+@media(max-width:380px){.panel .game-footer-nav,.results-nav{gap:2px}.panel .game-footer-nav a,.results-nav a{font-size:.78rem;gap:4px;padding-inline:2px}.panel .game-footer-nav .nav-icon,.results-nav .nav-icon{width:15px;height:15px}}
