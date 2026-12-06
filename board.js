@@ -249,6 +249,10 @@ function refresh(){
       if(newCard&&!reducedMotion()){animating=true;$("roll").disabled=true;$("actions").querySelectorAll("button").forEach(b=>b.disabled=true);await pause(550);animating=false;}
       if(next.phase==="move"||(!contestChanged&&previous?.last_event!==next.last_event&& !moved))$("stage7-roll").hidden=true;
       render(next);rewardChanges(previous,next);
+      if(next.ready&&next.phase==="finished"&&next.players.some(p=>Number(p.seat)===Number(next.winner_seat))&&!new URLSearchParams(location.search).has("review")){
+        const query=localMode?"local=1":`room=${encodeURIComponent(code)}`;
+        location.replace(`victory.html?${query}`);
+      }
     }catch(e){console.error(e);status(e.message||"Unable to load board.");}
     finally{refreshing=false;pendingRefresh=null;}
   })();
