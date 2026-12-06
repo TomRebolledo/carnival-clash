@@ -227,3 +227,13 @@ input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{o
 .stats-page h3:has(#room-code){letter-spacing:normal;font-kerning:normal}
 #lobby #host-message{margin:8px 0 10px;padding:10px 12px;border-radius:10px;background:var(--warm);color:var(--ink);line-height:1.45}
 #lobby #host-message:empty{display:none}
+
+/* Stage 7.16: copy actions share the Local Play button surface. */
+#lobby .share .secondary, #lobby .share .secondary.copied {
+  background:var(--arcade-surface);color:var(--ink);border:2px solid var(--line);border-radius:12px;box-shadow:0 3px 0 var(--track);font-weight:900;
+  --ui-bg:var(--arcade-surface);--ui-border:var(--line);--ui-shadow:var(--track);--ui-color:var(--ink);--ui-pad:10px 12px;
+}
+#lobby .share .secondary.copied{color:var(--success);--ui-color:var(--success)}
+#lobby .share .secondary:not(.ui-button):active:not(:disabled){box-shadow:0 1px 0 var(--track)}
+#lobby .share .secondary.ui-button .ui-face{min-width:0;overflow-wrap:anywhere;transition:transform .15s,box-shadow .15s,filter .15s,color .15s}
+@media(prefers-reduced-motion:reduce){#lobby .share .secondary.ui-button .ui-face{transition:none!important}}
