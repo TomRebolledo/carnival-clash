@@ -123,3 +123,25 @@ input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{o
 .stats-page .panel{margin-top:0}.stats-page .metrics>div{background:linear-gradient(150deg,#fff5d9,#ffedbb);border-radius:14px;box-shadow:0 2px 0 #e9b64b44}.stats-page .metrics strong{font-variant-numeric:tabular-nums;color:#48165f}.stats-page .table-wrap{border-color:#e9d6b1}.stats-page tbody tr:nth-child(even){background:#fff8e9}.stats-page th{background:#f1dfef}.stats-page .bar{background:#f1e4d0}.stats-page footer{margin-top:28px;text-align:center;font-size:.72rem;letter-spacing:.15em;font-weight:800;color:#8a6c60}
 @media(max-width:520px){.shell>header{margin-bottom:14px}.card,.panel,#setup.card,#lobby.card{border-radius:18px}.layout{gap:18px}.turn-transition,.turn-transition #turn-content{min-height:145px}.stats-page .metrics{gap:8px}.top-nav a,.results-nav a{min-height:40px;display:inline-flex;align-items:center}}
 @media(prefers-reduced-motion:reduce){.turn-transition{height:auto!important}}
+
+/* Stage 7.2: gameplay-first navigation and shared tactile faces. */
+.panel .game-footer-nav{margin:18px 0 0;padding-top:16px;border-top:1px solid #ead7bb;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
+.game-footer-nav a{text-align:center;justify-content:center;min-width:0}
+.rules summary{list-style:none;display:flex;align-items:center;gap:8px;touch-action:manipulation}.rules summary::-webkit-details-marker{display:none}.rules summary::after{content:'›';margin-left:auto;font-size:1.4em;line-height:1;transition:transform .3s}.rules.rules-expanded summary::after{transform:rotate(90deg)}.rules-clip{display:flow-root}.rules-body{display:flow-root}
+/* Keep outer geometry fixed; move only the visible face. */
+.ui-button{--ui-bg:#fffdf5;--ui-shadow:#cda75d;--ui-border:#e9b64b;--ui-color:#48165f;--ui-pad:10px 12px;touch-action:manipulation}
+.ui-button.primary{--ui-bg:linear-gradient(#f44846,#c91f35);--ui-shadow:#861c35;--ui-border:transparent;--ui-color:white;--ui-pad:12px 15px}
+#lobby .ui-button.secondary{--ui-bg:#48165f;--ui-shadow:#32143e;--ui-border:transparent;--ui-color:#fff5db}
+#lobby .ui-button.secondary.copied{--ui-bg:#218453;--ui-shadow:#155b3c;--ui-color:white}
+.ui-button.local-link{--ui-border:#b38abb;--ui-shadow:#b38abb}
+.ui-button.board-link{--ui-bg:#48165f;--ui-shadow:#32143e;--ui-color:white;--ui-border:transparent}
+.ui-button.text-button,.ui-button.mode{--ui-bg:transparent;--ui-shadow:transparent;--ui-border:transparent;--ui-color:inherit}
+.ui-button.ui-button{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;transform:none!important;filter:none!important;display:inline-flex;align-items:stretch;justify-content:center;overflow:visible;transition:none}
+.ui-button.primary::before{content:none}.ui-button .ui-face{display:flex;flex:1;align-items:center;justify-content:center;gap:5px;min-height:100%;padding:var(--ui-pad);border:2px solid var(--ui-border);border-radius:inherit;background:var(--ui-bg);color:var(--ui-color);box-shadow:0 4px 0 var(--ui-shadow);pointer-events:none;transition:transform .15s,box-shadow .15s,filter .15s;text-align:center;box-sizing:border-box}
+.ui-button.local-link{display:flex}.ui-button.mode .ui-face{padding:8px 4px}.ui-button.mode.selected .ui-face{color:#fff5db}
+@media(hover:hover) and (pointer:fine){.ui-button:hover:not(:disabled) .ui-face{filter:brightness(1.07)}}
+.ui-button:active:not(:disabled) .ui-face{transform:translateY(2px);box-shadow:0 2px 0 var(--ui-shadow)}
+.ui-button.ui-pressed .ui-face{animation:ui-press .15s ease-out}@keyframes ui-press{from{transform:translateY(2px);box-shadow:0 2px 0 var(--ui-shadow)}to{transform:translateY(0);box-shadow:0 4px 0 var(--ui-shadow)}}
+@media(max-width:360px){.panel .game-footer-nav{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.ui-button .ui-face,.rules summary::after{transition:none!important;animation:none!important;transform:none!important}}
+.ui-button[hidden]{display:none!important}
