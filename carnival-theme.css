@@ -1,16 +1,16 @@
 /* Stage 6.4: shared physical-board visual identity */
 :root{--ink:#32143e;--purple:#48165f;--gold:#ffca28;--line:#e9b64b}
 body{background:radial-gradient(circle at 10% 0,#ffe3a1,transparent 40%),#fff4db;color:var(--ink)}
-.shell>header{position:relative;overflow:hidden;background:linear-gradient(135deg,#48165f,#741e83);border:3px solid #48165f;box-shadow:0 5px 0 #32143e,0 9px 0 #e9a52b;padding:24px 16px;border-radius:20px}
-.shell>header:after{content:"";position:absolute;inset:6px;border:3px dotted #ffcf55;border-radius:12px;pointer-events:none}
+.shell>header{position:relative;background:none;border:0;box-shadow:none;padding:8px 0;margin-bottom:16px;border-radius:0;overflow:visible;text-align:center}
+.shell>header:after{content:none}
 .shell>header h1{font-weight:1000;letter-spacing:-.035em;text-transform:uppercase;color:#ffdc42;text-shadow:0 3px 0 #9e341c,2px 4px 0 #32143e;font-size:clamp(2rem,6vw,3.5rem)}
 .shell>header p{color:#fff4db}.card,.panel{border:2px solid #e9b64b;box-shadow:0 5px 0 #e9b64b44;background:#fffdf5}.primary,.controls>button{background:linear-gradient(#f44846,#c91f35);box-shadow:0 4px 0 #861c35;color:white}.mode.selected{background:#48165f;color:#fff5db;border-color:#48165f}.mode-switch{background:#f1dfef}.action-panel,.game-meta,.metrics>div{background:#fff0c1;border-color:#e9b64b}.top-nav a,.results-nav a{border:2px solid #e9b64b;background:#fffdf5;color:#48165f}.score-head,h3{border-color:#e9b64b}.section-kicker,.overline{color:#71377d}.bar>div{background:linear-gradient(90deg,#008b99,#05b9ba)}
 .board-wrap{padding:0;border:0;background:none;box-shadow:none;border-radius:12px;overflow:hidden}.board{display:block;position:relative;aspect-ratio:1;width:100%;padding:0;border:0;outline:0;border-radius:0;background:#48165f;isolation:isolate}.board-art{display:block;width:100%;height:100%;object-fit:contain}.board .pawns{position:absolute;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(2,max-content);gap:3px;margin:0;min-height:0;z-index:1;pointer-events:none}.board .pawns:empty{display:none}.board .pawn{width:clamp(12px,2.4vw,25px);height:clamp(12px,2.4vw,25px);border:2px solid white;box-shadow:0 0 0 1px #32143e,0 2px 4px #0009;pointer-events:auto}.board .pawn:only-child{grid-column:1 / 3;justify-self:center}
-@media(max-width:520px){.shell>header{padding:20px 12px}.board .pawn{width:clamp(12px,3.8vw,20px);height:clamp(12px,3.8vw,20px)}}
+@media(max-width:520px){.shell>header{padding:6px 0}.board .pawn{width:clamp(12px,3.8vw,20px);height:clamp(12px,3.8vw,20px)}}
 
 /* Stage 6.5: original marquee branding and pawn animation */
 .shell>header .brand-heading{margin:6px auto 10px;line-height:0;text-align:center}
-.brand-logo{display:inline-block;width:min(100%,390px);height:auto;vertical-align:middle;filter:drop-shadow(0 3px 2px #210d30aa)}
+.brand-logo{display:inline-block;width:min(100%,390px);height:auto;vertical-align:middle;filter:drop-shadow(0 3px 2px #32143e35)}
 body:has(#board) .brand-logo{width:min(100%,285px)}
 .board .moving-pawn{position:absolute;z-index:5;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 0 2px #ffdc55,0 3px 7px #0009}
 .board .active-pawn{outline:2px solid #ffdf50;outline-offset:2px}
@@ -18,3 +18,6 @@ body:has(#board) .brand-logo{width:min(100%,285px)}
 @keyframes landing-pulse{from{opacity:1;transform:translate(-50%,-50%) scale(.65)}to{opacity:0;transform:translate(-50%,-50%) scale(1.5)}}
 @media(max-width:520px){.brand-logo{width:min(90%,285px)}body:has(#board) .brand-logo{width:min(85%,235px)}}
 @media(prefers-reduced-motion:reduce){.landing-flash{animation:none;display:none}}
+
+/* Stage 6.6: logo-only header */
+.shell>header.hero,.shell>header{background:transparent;border:0;box-shadow:none;outline:0;text-align:center}.shell>header::before,.shell>header::after{content:none;display:none}.shell>header .brand-heading{margin:0 auto;padding:0}

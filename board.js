@@ -109,7 +109,7 @@ async function animateMovement(previous,s){
   try{
     for(let i=1;i<=steps;i++){
       const [x,y]=positions[(from+i)%12],left=`${x}%`,top=`${y}%`;
-      const a=moving.animate([{left:moving.style.left,top:moving.style.top,transform:"translate(-50%,-50%)"},{left,top,transform:"translate(-50%,-85%) scale(1.15)",offset:.65},{left,top,transform:"translate(-50%,-50%)"}],{duration:220,easing:"ease-in-out",fill:"forwards"});
+      const a=moving.animate([{left:moving.style.left,top:moving.style.top,transform:"translate(-50%,-50%)"},{left,top,transform:"translate(-50%,-85%) scale(1.15)",offset:.65},{left,top,transform:"translate(-50%,-50%)"}],{duration:450,easing:"ease-in-out",fill:"forwards"});
       await a.finished;moving.style.left=left;moving.style.top=top;a.cancel();
     }
     const marker=document.createElement("div");marker.className="landing-flash";marker.style.left=`${positions[to][0]}%`;marker.style.top=`${positions[to][1]}%`;board.append(marker);setTimeout(()=>marker.remove(),850);
