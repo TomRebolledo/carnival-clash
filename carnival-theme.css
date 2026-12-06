@@ -221,3 +221,9 @@ input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{o
 .site-footer,.stats-page .site-footer{display:flex;flex-direction:column;align-items:center;gap:5px;margin:24px 0 12px;padding:0 12px;text-align:center;color:var(--muted);font-size:.8rem;font-weight:500;letter-spacing:normal;line-height:1.5;text-transform:none}
 .site-footer a{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px;letter-spacing:normal}
 .site-footer a:hover{color:var(--ink)}
+
+/* Stage 7.15: natural stats typography and inline waiting-room guidance. */
+.stats-page h3 #room-code{font:inherit;letter-spacing:inherit;font-kerning:normal;font-variant-numeric:inherit;color:var(--accent)}
+.stats-page h3:has(#room-code){letter-spacing:normal;font-kerning:normal}
+#lobby #host-message{margin:8px 0 10px;padding:10px 12px;border-radius:10px;background:var(--warm);color:var(--ink);line-height:1.45}
+#lobby #host-message:empty{display:none}
