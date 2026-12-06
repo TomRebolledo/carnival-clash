@@ -231,6 +231,25 @@ setButtonFace($("roll"),$("roll").textContent);
 $("roll").addEventListener("click",()=>act(()=>rpc("carnival_game_action",{p_code:code,p_action:"move"})));
 $("results-link").href = `results.html?room=${encodeURIComponent(code)}`;
 drawBoard();
+// Animate the layout wrapper, not the buttons or their hit targets.
+const turnWrapper=$("turn-transition"), turnContent=$("turn-content");
+if(typeof ResizeObserver!=="undefined"){
+  let previousHeight=turnContent.getBoundingClientRect().height;
+  let resizeAnimation;
+  const observer=new ResizeObserver(()=>{
+    const nextHeight=turnContent.getBoundingClientRect().height;
+    if(Math.abs(nextHeight-previousHeight)<1)return;
+    const from=turnWrapper.getBoundingClientRect().height;
+    const start=resizeAnimation?from:previousHeight;
+    previousHeight=nextHeight;
+    if(resizeAnimation){resizeAnimation.cancel();resizeAnimation=null;}
+    if(reducedMotion()||!turnWrapper.animate)return;
+    const animation=turnWrapper.animate([{height:`${start}px`},{height:`${nextHeight}px`}],{duration:300,easing:"cubic-bezier(.22,.61,.36,1)"});
+    resizeAnimation=animation;
+    animation.onfinish=()=>{if(resizeAnimation===animation)resizeAnimation=null;};
+  });
+  observer.observe(turnContent);
+}
 (async()=>{
   if(!/^[A-Z0-9]{6}$/.test(code)){status("Missing room code. Return to the lobby.");return;}
   if(!client){status("Configure Supabase in supabase-config.js.");return;}
