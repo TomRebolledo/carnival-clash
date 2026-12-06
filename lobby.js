@@ -165,22 +165,39 @@ async function startRoom() {
     await refreshLobby();
   });
 }
-async function copyText(value) {
+const copyTimers = new Map();
+async function copyText(value, id, label) {
+  const button = $(id);
+  const original = button.dataset.original || button.textContent;
+  button.dataset.original = original;
+  clearTimeout(copyTimers.get(id));
+  button.disabled = true;
   try {
+    if (!value) throw new Error("No room code");
     await navigator.clipboard.writeText(value);
-    message("Copied!", true);
+    button.textContent = `✓ ${label} copied!`;
+    button.classList.add("copied");
+    $("copy-feedback").textContent = `${label} copied to clipboard.`;
   } catch {
-    message("Copy failed. Select and copy the room code or URL manually.");
+    button.textContent = "Copy failed — retry";
+    button.classList.remove("copied");
+    $("copy-feedback").textContent = "Copy failed. Please try again.";
+  } finally {
+    button.disabled = false;
+    copyTimers.set(id, setTimeout(() => {
+      button.textContent = original;
+      button.classList.remove("copied");
+    }, 2000));
   }
 }
 $("create-room").addEventListener("click", createRoom);
 $("join-room").addEventListener("click", joinRoom);
 $("start-game").addEventListener("click", startRoom);
-$("copy-code").addEventListener("click", () => copyText(roomCode));
+$("copy-code").addEventListener("click", () => copyText(roomCode, "copy-code", "Code"));
 $("copy-link").addEventListener("click", () => {
   const url = new URL(location.href);
   url.searchParams.set("room", roomCode);
-  copyText(url.href);
+  copyText(url.href, "copy-link", "Link");
 });
 $("leave-view").addEventListener("click", () => {
   clearInterval(refreshTimer);

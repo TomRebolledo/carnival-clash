@@ -52,3 +52,20 @@ body{min-height:100vh;min-height:100dvh;background-repeat:no-repeat;background-s
 .primary:active:not(:disabled),.controls>button:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 #861c35}
 .primary:disabled,.controls>button:disabled{opacity:.5;cursor:not-allowed;transform:none;filter:none}
 @media(prefers-reduced-motion:reduce){.primary,.controls>button{transition:none!important}}
+
+/* Stage 6.11: unified waiting room, local play, and action feedback */
+#setup.card,#lobby.card{background:#fffdf5;border:2px solid #e9b64b;border-radius:22px;box-shadow:0 5px 0 #e9b64b44}
+#lobby .lobby-heading{align-items:center}#lobby .intro{margin:0 0 20px}
+#lobby .invite-section{background:#f1dfef;border-radius:15px;padding:12px;margin-bottom:22px}
+#lobby .room-code{background:#fffdf5;border:2px solid #e0c9ac;border-radius:11px;color:#48165f;margin:0 0 12px;letter-spacing:.12em}
+#lobby .pill,#lobby .count{background:#f1dfef;color:#48165f}
+#lobby .players-heading{margin-top:0}#lobby #players-list{margin:8px 0 16px}#lobby #players-list li{border-bottom:1px solid #ead7bb}
+#lobby .secondary{background:#48165f;color:#fff5db;border:0;box-shadow:0 3px 0 #32143e;transition:filter .15s,transform .15s,box-shadow .15s,background .15s;min-height:48px}
+#lobby .secondary:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #32143e}
+#lobby .secondary.copied{background:#218453;box-shadow:0 3px 0 #155b3c;color:white}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.local-divider{display:flex;align-items:center;gap:12px;margin:25px 0 14px;color:#765f58;font-size:.7rem;font-weight:900;letter-spacing:.1em}.local-divider::before,.local-divider::after{content:"";height:1px;background:#e9b64b;flex:1}
+.local-play{background:#f1dfef;border-radius:15px;padding:16px;display:grid;gap:12px}.local-info{display:flex;align-items:center;gap:12px}.local-icon{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:11px;background:#e4cce8;font-size:1.4rem}.local-info h3{margin:0;color:#48165f;font-size:1.05rem}.local-info p{margin:3px 0 0;color:#65497a;font-size:.85rem}.local-link{display:block;text-align:center;text-decoration:none;font-weight:900;color:#48165f;border:2px solid #b38abb;border-radius:12px;padding:10px;background:#fffdf5;transition:filter .15s,transform .15s,box-shadow .15s;box-shadow:0 3px 0 #b38abb}.local-link:hover{filter:brightness(1.04)}.local-link:active{transform:translateY(2px);box-shadow:0 1px 0 #b38abb}
+#actions button{background:linear-gradient(#36ac75,#218453);box-shadow:0 4px 0 #155b3c;color:white;transition:filter .15s,transform .15s,box-shadow .15s}
+#actions button:hover:not(:disabled){filter:brightness(1.07)}#actions button:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 #155b3c}#actions button:disabled{opacity:.5;cursor:not-allowed;transform:none;filter:none}
+@media(prefers-reduced-motion:reduce){#actions button,#lobby .secondary,.local-link{transition:none!important}}
