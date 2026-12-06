@@ -22,7 +22,8 @@ const cards = {
   9:["Ring Toss Rivalry","Choose an opponent. Higher roll wins 3 tickets; ties award nothing."],
   10:["Carnival Showdown","Everyone rolls. Unique highest roll wins 3 tickets; tied highest awards nothing."]
 };
-let busy=false, refreshing=false, latest=null;
+let busy=false, refreshing=false, latest=null, animating=false;
+const positions = [[15,18],[38.5,18],[61.5,18],[85,18],[85,39],[85,60],[85,86],[62,90],[38,90],[14,86],[14,60],[14,39]];
 function status(message){$("status").textContent=message;}
 function drawBoard(){
   const board = $("board");
@@ -33,7 +34,7 @@ function drawBoard(){
   artwork.alt = "Carnival Clash illustrated board, twelve spaces clockwise from Entrance";
   board.append(artwork);
   // Centers in the actual artwork, expressed as percentages.
-  const positions = [[15,18],[38.5,18],[61.5,18],[85,18],[85,39],[85,60],[85,86],[62,90],[38,90],[14,86],[14,60],[14,39]];
+
   positions.forEach(([x,y],index)=>{
     const pawns=document.createElement("div");
     pawns.className="pawns";pawns.id=`pawns-${index}`;
@@ -83,6 +84,37 @@ function makeActions(s){
     addButton(kind==="challenge"?"Attempt Challenge":"Roll for Tickets",()=>resolve());
   }
 }
+function paintPawns(s){
+  document.querySelectorAll(".pawns").forEach(el=>el.replaceChildren());
+  if(s.ready&&Array.isArray(s.positions))s.players.forEach(p=>{
+    const target=$(`pawns-${s.positions[p.seat-1]}`);if(!target)return;
+    const pawn=document.createElement("div");pawn.className="pawn";pawn.style.backgroundColor=p.color;pawn.title=p.name;pawn.dataset.seat=p.seat;pawn.setAttribute("aria-label",p.name);if(p.seat===s.current_seat&&s.phase!=="finished")pawn.classList.add("active-pawn");target.append(pawn);
+  });
+}
+async function animateMovement(previous,s){
+  if(!previous?.ready||!s.ready||!Array.isArray(previous.positions)||!Array.isArray(s.positions)||document.hidden||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const changed=s.players.filter(p=>previous.positions[p.seat-1]!==s.positions[p.seat-1]);
+  if(changed.length!==1)return;
+  const p=changed[0],from=previous.positions[p.seat-1],to=s.positions[p.seat-1];
+  const steps=(to-from+12)%12;
+  if(!positions[from]||!positions[to]||steps<1||steps>6||previous.current_seat!==p.seat||previous.phase!=="move")return;
+  const board=$("board"),original=board.querySelector(`.pawn[data-seat="${p.seat}"]`);
+  if(!original||!Element.prototype.animate)return;
+  animating=true;$("roll").disabled=true;$("actions").replaceChildren();
+  $("event").textContent=`${p.name} rolled ${steps} — moving to ${spaces[to][0]}…`;
+  const moving=document.createElement("div");moving.className="pawn moving-pawn";moving.style.backgroundColor=p.color;
+  const br=board.getBoundingClientRect(),pr=original.getBoundingClientRect();
+  moving.style.left=`${(pr.left+pr.width/2-br.left)/br.width*100}%`;moving.style.top=`${(pr.top+pr.height/2-br.top)/br.height*100}%`;
+  original.style.visibility="hidden";board.append(moving);
+  try{
+    for(let i=1;i<=steps;i++){
+      const [x,y]=positions[(from+i)%12],left=`${x}%`,top=`${y}%`;
+      const a=moving.animate([{left:moving.style.left,top:moving.style.top,transform:"translate(-50%,-50%)"},{left,top,transform:"translate(-50%,-85%) scale(1.15)",offset:.65},{left,top,transform:"translate(-50%,-50%)"}],{duration:220,easing:"ease-in-out",fill:"forwards"});
+      await a.finished;moving.style.left=left;moving.style.top=top;a.cancel();
+    }
+    const marker=document.createElement("div");marker.className="landing-flash";marker.style.left=`${positions[to][0]}%`;marker.style.top=`${positions[to][1]}%`;board.append(marker);setTimeout(()=>marker.remove(),850);
+  }finally{moving.remove();original.style.visibility="";animating=false;}
+}
 function render(s){
   latest=s;$("room-code").textContent=s.code;
   $("players").replaceChildren();
@@ -94,11 +126,7 @@ function render(s){
     if(p.seat===s.my_seat)li.classList.add("is-me");
     $("players").append(li);
   });
-  document.querySelectorAll(".pawns").forEach(el=>el.replaceChildren());
-  if(s.ready&&Array.isArray(s.positions))s.players.forEach(p=>{
-    const target=$(`pawns-${s.positions[p.seat-1]}`);if(!target)return;
-    const pawn=document.createElement("div");pawn.className="pawn";pawn.style.backgroundColor=p.color;pawn.title=p.name;pawn.setAttribute("aria-label",p.name);target.append(pawn);
-  });
+  paintPawns(s);
   $("round").textContent=s.ready?`Round ${Math.min(s.round_number,s.max_rounds)} of ${s.max_rounds}`:"";
   const active=s.players.find(p=>p.seat===s.current_seat);
   $("turn").textContent=s.ready?(s.phase==="finished"?`Winner: ${s.players.find(p=>p.seat===s.winner_seat)?.name||"Unknown"}`:s.phase==="tie"?"Tie for first! Tiebreak required.":`Current turn: ${active?.name||"Unknown"} (${s.phase})`):"Preparing the game board…";
@@ -110,12 +138,12 @@ function render(s){
 async function refresh(){
   if(!client||!code||refreshing||busy)return;
   refreshing=true;
-  try{render(await rpc("get_carnival_board",{p_code:code}));}
+  try{const next=await rpc("get_carnival_board",{p_code:code});try{await animateMovement(latest,next);}catch(e){console.warn("Animation skipped",e);}render(next);}
   catch(e){console.error(e);status(e.message||"Unable to load board.");}
   finally{refreshing=false;}
 }
 async function act(fn){
-  if(busy)return;busy=true;$("roll").disabled=true;
+  if(busy||animating||refreshing)return;busy=true;$("roll").disabled=true;
   document.querySelectorAll("#actions button").forEach(b=>b.disabled=true);
   try{await fn();busy=false;await refresh();}
   catch(e){console.error(e);status(e.message||"Action failed.");busy=false;await refresh();}
