@@ -25,17 +25,20 @@ const cards = {
 let busy=false, refreshing=false, latest=null;
 function status(message){$("status").textContent=message;}
 function drawBoard(){
-  $("board").replaceChildren();
-  order.forEach(index=>{
-    const el=document.createElement("div");
-    if(index===null){$("board").append(el);return;}
-    const [name,emoji,color]=spaces[index];
-    el.className="space";el.style.setProperty("--bg",color);
-    const num=document.createElement("span");num.className="num";num.textContent=index+1;
-    const icon=document.createElement("span");icon.className="emoji";icon.textContent=emoji;
-    const label=document.createElement("span");label.className="name";label.textContent=name;
-    const pawns=document.createElement("div");pawns.className="pawns";pawns.id=`pawns-${index}`;
-    el.append(num,icon,label,pawns);$("board").append(el);
+  const board = $("board");
+  board.replaceChildren();
+  const artwork = document.createElement("img");
+  artwork.className = "board-art";
+  artwork.src = "carnival-board.webp?v=6.4";
+  artwork.alt = "Carnival Clash illustrated board, twelve spaces clockwise from Entrance";
+  board.append(artwork);
+  // Centers in the actual artwork, expressed as percentages.
+  const positions = [[15,18],[38.5,18],[61.5,18],[85,18],[85,39],[85,60],[85,86],[62,90],[38,90],[14,86],[14,60],[14,39]];
+  positions.forEach(([x,y],index)=>{
+    const pawns=document.createElement("div");
+    pawns.className="pawns";pawns.id=`pawns-${index}`;
+    pawns.style.left=`${x}%`;pawns.style.top=`${y}%`;
+    pawns.setAttribute("aria-label",spaces[index][0]);board.append(pawns);
   });
 }
 async function rpc(name,args){const {data,error}=await client.rpc(name,args);if(error)throw error;return data;}
@@ -94,7 +97,7 @@ function render(s){
   document.querySelectorAll(".pawns").forEach(el=>el.replaceChildren());
   if(s.ready&&Array.isArray(s.positions))s.players.forEach(p=>{
     const target=$(`pawns-${s.positions[p.seat-1]}`);if(!target)return;
-    const pawn=document.createElement("div");pawn.className="pawn";pawn.style.backgroundColor=p.color;pawn.title=p.name;target.append(pawn);
+    const pawn=document.createElement("div");pawn.className="pawn";pawn.style.backgroundColor=p.color;pawn.title=p.name;pawn.setAttribute("aria-label",p.name);target.append(pawn);
   });
   $("round").textContent=s.ready?`Round ${Math.min(s.round_number,s.max_rounds)} of ${s.max_rounds}`:"";
   const active=s.players.find(p=>p.seat===s.current_seat);
