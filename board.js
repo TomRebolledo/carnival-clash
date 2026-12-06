@@ -36,7 +36,7 @@ function drawBoard(){
   board.replaceChildren();
   const artwork = document.createElement("img");
   artwork.className = "board-art";
-  artwork.src = "carnival-board-digital.svg?v=7.8";
+  artwork.src = "carnival-board-digital.svg?v=7.11";
   artwork.alt = "Carnival Clash illustrated board, twelve spaces clockwise from Entrance";
   board.append(artwork);
 
@@ -245,7 +245,7 @@ async function act(fn){
 setButtonFace($("roll"),$("roll").textContent);
 $("roll").addEventListener("click",()=>act(()=>rpc("carnival_game_action",{p_code:code,p_action:"move"})));
 $("results-link").href = `results.html?room=${encodeURIComponent(code)}`;
-if(localMode){$("results-link").href="local-stats.html";document.querySelector(".room-head h2").innerHTML="Local <span id=room-code>Play</span>";document.querySelector("footer").textContent="🎡 CARNIVAL CLASH · LOCAL EDITION";document.querySelector(".rules-body p:last-child").textContent="Share the device and pass it to the next player after each turn.";}
+if(localMode){$("results-link").href="local-stats.html";document.querySelector(".room-head h2").innerHTML="Local <span id=room-code>Play</span>";document.querySelector(".rules-body p:last-child").textContent="Share the device and pass it to the next player after each turn.";}
 drawBoard();
 // Animate the layout wrapper, not the buttons or their hit targets.
 const turnWrapper=$("turn-transition"), turnContent=$("turn-content");

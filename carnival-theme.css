@@ -216,3 +216,8 @@ input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{o
 .game-meta #event{border:0;border-top:1px solid var(--line);border-radius:0;padding:9px 0 0;margin:9px 0 2px;min-height:0;color:var(--ink);line-height:1.45;overflow-wrap:anywhere}
 .game-meta #event:empty{display:none}
 .game-meta #turn{margin-top:5px}
+
+/* Stage 7.13: shared attribution in both appearances. */
+.site-footer,.stats-page .site-footer{display:flex;flex-direction:column;align-items:center;gap:5px;margin:24px 0 12px;padding:0 12px;text-align:center;color:var(--muted);font-size:.8rem;font-weight:500;letter-spacing:normal;line-height:1.5;text-transform:none}
+.site-footer a{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px;letter-spacing:normal}
+.site-footer a:hover{color:var(--ink)}
