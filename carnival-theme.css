@@ -89,3 +89,13 @@ body{min-height:100vh;min-height:100dvh;background-repeat:no-repeat;background-s
 .primary:active:not(:disabled)::before,.controls>button:active:not(:disabled)::before,#actions button:active:not(:disabled)::before{transform:translateY(2px);box-shadow:0 2px 0 var(--face-shadow)}
 .primary:disabled,.controls>button:disabled,#actions button:disabled{background:transparent;box-shadow:none;transform:none}
 @media(prefers-reduced-motion:reduce){.primary::before,.controls>button::before,#actions button::before{transition:none;transform:none!important}}
+
+/* Stage 6.14: stationary hit target, moving complete face. */
+.controls>button,#actions button{padding:0;overflow:visible;background:transparent;box-shadow:none;transform:none;filter:none}
+.controls>button::before,#actions button::before{content:none}
+.controls .game-button-face{display:flex;align-items:center;justify-content:center;min-height:48px;padding:12px 15px;border-radius:inherit;background:linear-gradient(var(--face-top),var(--face-bottom));box-shadow:0 4px 0 var(--face-shadow);pointer-events:none;transition:transform .15s,box-shadow .15s,filter .15s}
+@media(hover:hover) and (pointer:fine){.controls button:hover:not(:disabled) .game-button-face{filter:brightness(1.07)}}
+.controls button:active:not(:disabled) .game-button-face{transform:translateY(2px);box-shadow:0 2px 0 var(--face-shadow)}
+.controls button.game-pressed .game-button-face{animation:game-button-press .15s ease-out}
+@keyframes game-button-press{0%{transform:translateY(2px);box-shadow:0 2px 0 var(--face-shadow)}100%{transform:translateY(0);box-shadow:0 4px 0 var(--face-shadow)}}
+@media(prefers-reduced-motion:reduce){.controls .game-button-face{transition:none!important;animation:none!important;transform:none!important}}

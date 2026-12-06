@@ -49,8 +49,15 @@ async function signIn(){
   const {data,error}=await client.auth.getSession();if(error)throw error;
   if(!data.session){const result=await client.auth.signInAnonymously();if(result.error)throw result.error;}
 }
+function setButtonFace(button,label){
+  const face=document.createElement("span");face.className="game-button-face";face.textContent=label;button.replaceChildren(face);
+  button.addEventListener("click",()=>{
+    button.classList.remove("game-pressed");void face.offsetWidth;button.classList.add("game-pressed");
+    setTimeout(()=>button.classList.remove("game-pressed"),150);
+  });
+}
 function addButton(label,fn){
-  const b=document.createElement("button");b.textContent=label;b.disabled=busy;
+  const b=document.createElement("button");setButtonFace(b,label);b.disabled=busy;
   b.addEventListener("click",()=>act(fn));$("actions").append(b);
 }
 function makeActions(s){
@@ -172,6 +179,7 @@ async function act(fn){
     if(failure)status(failure);
   }
 }
+setButtonFace($("roll"),$("roll").textContent);
 $("roll").addEventListener("click",()=>act(()=>rpc("carnival_game_action",{p_code:code,p_action:"move"})));
 $("results-link").href = `results.html?room=${encodeURIComponent(code)}`;
 drawBoard();
