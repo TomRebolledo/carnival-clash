@@ -253,3 +253,48 @@ input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{o
 .panel .game-footer-nav a:first-child,.results-nav a:first-child{justify-content:flex-start;text-align:left}
 .panel .game-footer-nav a:last-child,.results-nav a:last-child,.results-nav a:nth-last-child(2):has(+a[hidden]){justify-content:flex-end;text-align:right}
 @media(max-width:380px){.panel .game-footer-nav,.results-nav{gap:2px}.panel .game-footer-nav a,.results-nav a{font-size:.78rem;gap:4px;padding-inline:2px}.panel .game-footer-nav .nav-icon,.results-nav .nav-icon{width:15px;height:15px}}
+
+/* Stage 10.1: responsive touch layout, shared by all gameplay modes. */
+.shell,.layout,.layout>*,.panel,.card,.metrics>div,.score-label>*{min-width:0}
+#players li>*,#players-list li>*,.score-label>*{overflow-wrap:anywhere;min-width:0}
+#players .dot,#players-list .dot{flex-shrink:0}
+.table-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain}
+@media(max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:16px}
+  .board-wrap{width:100%;max-width:680px;justify-self:center}
+  .board{width:100%;aspect-ratio:1}
+}
+@media(max-width:600px){
+  .shell{padding:10px max(10px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+  .shell>header .brand-logo{width:min(48vw,180px)}
+  .shell>header{margin-bottom:12px}
+  .card,.panel,#setup.card,#lobby.card{padding:clamp(12px,4vw,20px)}
+  .stats-page .panel{margin-top:12px}
+  input,select,textarea,#local-form select{font-size:16px;min-height:44px;max-width:100%}
+  button,.local-link,.board-link,.top-nav a,.results-nav a,.rules summary{min-height:44px}
+  .ui-button .ui-face,.controls .game-button-face{min-height:44px;min-width:0;overflow-wrap:anywhere}
+  .mode-switch{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mode-switch .mode{min-width:0;white-space:normal}
+  #actions{display:grid;gap:10px;min-width:0}
+  #actions button{max-width:100%;white-space:normal}
+  #stage7-roll{min-width:0;gap:10px;flex-wrap:wrap}
+  #stage7-roll-label{min-width:0;overflow-wrap:anywhere}
+  #group-dice{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .contest-player{padding:8px 2px}
+  .stage7-die{width:52px;height:52px;padding:7px;gap:3px}
+  .stage7-die span{width:8px;height:8px}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .metrics>div{padding:12px 6px;overflow-wrap:anywhere}
+  .table-wrap table{min-width:420px}
+  .history-item,.score-label,.victory-name{overflow-wrap:anywhere}
+  .victory-row{grid-template-columns:1.5rem 12px minmax(0,1fr) auto;gap:7px;padding:10px 8px}
+  .victory-trophy{width:96px;margin:12px auto}
+  .panel .game-footer-nav,.results-nav{gap:4px}
+  .panel .game-footer-nav a,.results-nav a{min-height:44px;padding-inline:2px;line-height:1.25}
+  .site-footer{margin-top:18px}
+}
+@media(max-width:360px){
+  .panel .game-footer-nav a,.results-nav a{font-size:.75rem;gap:3px}
+  .panel .game-footer-nav .nav-icon,.results-nav .nav-icon{width:14px;height:14px}
+  .round-line{gap:6px}
+}
