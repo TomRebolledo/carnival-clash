@@ -39,3 +39,7 @@ body{background:radial-gradient(circle at 10% 0,#ffe3a1,transparent 40%),#fff4db
 .panel .embedded-nav{margin:12px 0 16px;padding-top:0;border-top:0;justify-content:flex-start}
 .embedded-nav a{font-size:.85rem;padding:8px 12px}
 @media(prefers-reduced-motion:reduce){.mode-switch::before,.mode-switch .mode{transition:none!important}.action-panel:not([hidden]){animation:none}}
+
+/* Stage 6.9: integrated room forms */
+#setup .action-panel{background:transparent;border:0;box-shadow:none;border-radius:0;padding:0;margin-top:14px}
+#setup .action-panel[hidden]{display:none!important}

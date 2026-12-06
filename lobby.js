@@ -7,6 +7,8 @@ let selectedMode = initialCode ? "join" : "create";
 let navigatingToBoard = false;
 function selectMode(mode) {
   selectedMode = mode;
+  $("mode-heading").textContent = mode === "join" ? "Join an existing game" : "Host a new game";
+  $("mode-description").textContent = mode === "join" ? "Enter the six-character room code shared by your host, or use their invitation link." : "Create a private room, then share the invitation with 1–3 friends.";
   $("join-panel").hidden = mode !== "join";
   $("create-panel").hidden = mode !== "create";
   for (const key of ["join", "create"]) {

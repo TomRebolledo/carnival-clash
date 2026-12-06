@@ -115,6 +115,9 @@ async function animateMovement(previous,s){
     const marker=document.createElement("div");marker.className="landing-flash";marker.style.left=`${positions[to][0]}%`;marker.style.top=`${positions[to][1]}%`;board.append(marker);setTimeout(()=>marker.remove(),850);
   }finally{moving.remove();original.style.visibility="";animating=false;}
 }
+function namedEvent(event, players){
+  return String(event || "").replace(/\bplayer\s+([1-4])\b/gi, (match, seat) => players.find(p => Number(p.seat) === Number(seat))?.name || match);
+}
 function render(s){
   latest=s;$("room-code").textContent=s.code;
   $("players").replaceChildren();
@@ -130,7 +133,7 @@ function render(s){
   $("round").textContent=s.ready?`Round ${Math.min(s.round_number,s.max_rounds)} of ${s.max_rounds}`:"";
   const active=s.players.find(p=>p.seat===s.current_seat);
   $("turn").textContent=s.ready?(s.phase==="finished"?`Winner: ${s.players.find(p=>p.seat===s.winner_seat)?.name||"Unknown"}`:s.phase==="tie"?"Tie for first! Tiebreak required.":`Current turn: ${active?.name||"Unknown"} (${s.phase})`):"Preparing the game board…";
-  $("event").textContent=s.ready?(s.last_event||""):"";
+  $("event").textContent=s.ready?namedEvent(s.last_event,s.players):"";
   $("roll").disabled=busy||!s.ready||s.status!=="playing"||s.phase!=="move"||s.my_seat!==s.current_seat;
   makeActions(s);
   status(s.status!=="playing"?"Room has not started.":s.ready?"":"Preparing the game board…");
