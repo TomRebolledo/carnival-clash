@@ -10,14 +10,18 @@ body{background:radial-gradient(circle at 10% 0,#ffe3a1,transparent 40%),#fff4db
 
 /* Stage 6.5: original marquee branding and pawn animation */
 .shell>header .brand-heading{margin:6px auto 10px;line-height:0;text-align:center}
-.brand-logo{display:inline-block;width:min(100%,390px);height:auto;vertical-align:middle;filter:drop-shadow(0 3px 2px #32143e35)}
-body:has(#board) .brand-logo{width:min(100%,285px)}
+.brand-logo{display:inline-block;width:min(90%,200px);height:auto;vertical-align:middle;filter:drop-shadow(0 3px 2px #32143e35)}
+
 .board .moving-pawn{position:absolute;z-index:5;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 0 2px #ffdc55,0 3px 7px #0009}
 .board .active-pawn{outline:2px solid #ffdf50;outline-offset:2px}
 .board .landing-flash{position:absolute;z-index:2;width:13%;aspect-ratio:1;border:3px solid #ffdf50;border-radius:50%;pointer-events:none;animation:landing-pulse .8s ease-out forwards;transform:translate(-50%,-50%)}
 @keyframes landing-pulse{from{opacity:1;transform:translate(-50%,-50%) scale(.65)}to{opacity:0;transform:translate(-50%,-50%) scale(1.5)}}
-@media(max-width:520px){.brand-logo{width:min(90%,285px)}body:has(#board) .brand-logo{width:min(85%,235px)}}
+@media(max-width:520px){}
 @media(prefers-reduced-motion:reduce){.landing-flash{animation:none;display:none}}
 
 /* Stage 6.6: logo-only header */
 .shell>header.hero,.shell>header{background:transparent;border:0;box-shadow:none;outline:0;text-align:center}.shell>header::before,.shell>header::after{content:none;display:none}.shell>header .brand-heading{margin:0 auto;padding:0}
+
+/* Stage 6.7: consistent compact logo and hidden empty board status */
+.shell>header .brand-logo{width:min(90%,200px);height:auto;max-width:100%}
+#status[hidden]{display:none!important}

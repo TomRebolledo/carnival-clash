@@ -24,7 +24,7 @@ const cards = {
 };
 let busy=false, refreshing=false, latest=null, animating=false;
 const positions = [[15,18],[38.5,18],[61.5,18],[85,18],[85,39],[85,60],[85,86],[62,90],[38,90],[14,86],[14,60],[14,39]];
-function status(message){$("status").textContent=message;}
+function status(message){const el=$("status");el.textContent=message;el.hidden=!message;}
 function drawBoard(){
   const board = $("board");
   board.replaceChildren();
@@ -133,7 +133,7 @@ function render(s){
   $("event").textContent=s.ready?(s.last_event||""):"";
   $("roll").disabled=busy||!s.ready||s.status!=="playing"||s.phase!=="move"||s.my_seat!==s.current_seat;
   makeActions(s);
-  status(s.status!=="playing"?"Room has not started.":s.ready?"Game synchronized across players.":"Preparing the game board…");
+  status(s.status!=="playing"?"Room has not started.":s.ready?"":"Preparing the game board…");
 }
 async function refresh(){
   if(!client||!code||refreshing||busy)return;
