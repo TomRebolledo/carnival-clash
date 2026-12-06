@@ -25,14 +25,14 @@ const cards = {
 let busy=false, refreshing=false, latest=null, animating=false;
 let pendingRefresh=null, actionKey=null, latestScores=null;
 function stateKey(s){return JSON.stringify([s.ready,s.status,s.phase,s.current_seat,s.my_seat,s.round_number,s.pending_kind,s.pending_card,s.tiebreak_seats,s.players.map(p=>[p.seat,p.name])]);}
-const positions = [[15,18],[38.5,18],[61.5,18],[85,18],[85,39],[85,60],[85,86],[62,90],[38,90],[14,86],[14,60],[14,39]];
+const positions = [[15,15],[38.33,15],[61.67,15],[85,15],[85,38.33],[85,61.67],[85,85],[61.67,85],[38.33,85],[15,85],[15,61.67],[15,38.33]];
 function status(message){const el=$("status");el.textContent=message;el.hidden=!message;}
 function drawBoard(){
   const board = $("board");
   board.replaceChildren();
   const artwork = document.createElement("img");
   artwork.className = "board-art";
-  artwork.src = "carnival-board.webp?v=6.4";
+  artwork.src = "carnival-board-web.webp?v=7.5";
   artwork.alt = "Carnival Clash illustrated board, twelve spaces clockwise from Entrance";
   board.append(artwork);
   // Centers in the actual artwork, expressed as percentages.
@@ -99,7 +99,7 @@ function paintPawns(s){
   document.querySelectorAll(".pawns").forEach(el=>el.replaceChildren());
   if(s.ready&&Array.isArray(s.positions))s.players.forEach(p=>{
     const target=$(`pawns-${s.positions[p.seat-1]}`);if(!target)return;
-    const pawn=document.createElement("div");pawn.className="pawn";pawn.style.backgroundColor=p.color;pawn.title=p.name;pawn.dataset.seat=p.seat;pawn.setAttribute("aria-label",p.name);if(p.seat===s.current_seat&&s.phase!=="finished")pawn.classList.add("active-pawn");target.append(pawn);
+    const pawn=document.createElement("div");pawn.className="pawn";pawn.style.backgroundColor=p.color;pawn.title=p.name;pawn.dataset.seat=p.seat;pawn.textContent=p.seat;if(p.seat===s.my_seat)pawn.classList.add("my-pawn");pawn.setAttribute("aria-label",p.name);if(p.seat===s.current_seat&&s.phase!=="finished")pawn.classList.add("active-pawn");target.append(pawn);
   });
 }
 const reducedMotion=()=>document.hidden||matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -149,7 +149,7 @@ async function animateMovement(previous,s){
   animating=true;actionKey=null;$("roll").disabled=true;$("actions").replaceChildren();
   $("event").textContent=`${p.name} rolled ${steps} — moving to ${spaces[to][0]}…`;
   await revealDie(steps,p.name);
-  const moving=document.createElement("div");moving.className="pawn moving-pawn";moving.style.backgroundColor=p.color;
+  const moving=document.createElement("div");moving.className="pawn moving-pawn";moving.style.backgroundColor=p.color;moving.textContent=p.seat;moving.classList.add("active-pawn");if(p.seat===s.my_seat)moving.classList.add("my-pawn");
   const br=board.getBoundingClientRect(),pr=original.getBoundingClientRect();
   moving.style.left=`${(pr.left+pr.width/2-br.left)/br.width*100}%`;moving.style.top=`${(pr.top+pr.height/2-br.top)/br.height*100}%`;
   original.style.visibility="hidden";board.append(moving);
@@ -172,7 +172,7 @@ function render(s){
   if(oldScores!==scoreKey){latestScores=scoreKey;
   $("players").replaceChildren();
   s.players.forEach(p=>{
-    const li=document.createElement("li"),dot=document.createElement("span");dot.className="dot";dot.style.backgroundColor=p.color;
+    const li=document.createElement("li"),dot=document.createElement("span");dot.className="dot";dot.style.backgroundColor=p.color;dot.textContent=p.seat;
     li.dataset.seat=p.seat;
     const points=s.ready&&Array.isArray(s.tickets)?s.tickets[p.seat-1]:0;
     li.append(dot,document.createTextNode(`${p.name}${p.seat===s.my_seat?" (you)":""}: ${points} 🎟️`));
@@ -183,6 +183,13 @@ function render(s){
   }
   paintPawns(s);
   $("round").textContent=s.ready?`Round ${Math.min(s.round_number,s.max_rounds)} of ${s.max_rounds}`:"";
+  const progress=$("round-progress");
+  const total=Number(s.max_rounds)||0;
+  const current=s.ready&&total>0?Math.max(0,Math.min(total,Number(s.round_number)||0)):0;
+  const percent=total?Math.round(100*current/total):0;
+  progress.firstElementChild.style.width=percent+"%";
+  progress.setAttribute("aria-valuenow",String(percent));
+  progress.setAttribute("aria-valuetext",total?`Round ${current} of ${total}`:"Waiting for game");
   const active=s.players.find(p=>p.seat===s.current_seat);
   $("turn").textContent=s.ready?(s.phase==="finished"?`Winner: ${s.players.find(p=>p.seat===s.winner_seat)?.name||"Unknown"}`:s.phase==="tie"?"Tie for first! Tiebreak required.":`Current turn: ${active?.name||"Unknown"} (${s.phase})`):"Preparing the game board…";
   $("event").textContent=s.ready?namedEvent(s.last_event,s.players):"";
