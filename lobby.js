@@ -175,7 +175,7 @@ async function copyText(value, id, label) {
   try {
     if (!value) throw new Error("No room code");
     await navigator.clipboard.writeText(value);
-    button.textContent = `✓ ${label} copied!`;
+    button.textContent = `Copied ${label}`;
     button.classList.add("copied");
     $("copy-feedback").textContent = `${label} copied to clipboard.`;
   } catch {
