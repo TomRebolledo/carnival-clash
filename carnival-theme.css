@@ -99,3 +99,15 @@ body{min-height:100vh;min-height:100dvh;background-repeat:no-repeat;background-s
 .controls button.game-pressed .game-button-face{animation:game-button-press .15s ease-out}
 @keyframes game-button-press{0%{transform:translateY(2px);box-shadow:0 2px 0 var(--face-shadow)}100%{transform:translateY(0);box-shadow:0 4px 0 var(--face-shadow)}}
 @media(prefers-reduced-motion:reduce){.controls .game-button-face{transition:none!important;animation:none!important;transform:none!important}}
+
+/* Stage 7: server-result presentation */
+#stage7-roll[hidden],#stage7-card[hidden]{display:none!important}
+.stage7-roll{display:flex;align-items:center;gap:15px;padding:12px;margin:12px 0;background:#fff0c1;border:1px solid #e9b64b;border-radius:14px;color:#48165f}
+.stage7-die{flex:none;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:5px;width:58px;height:58px;padding:9px;box-sizing:border-box;background:#fffdf5;border:1px solid #d7b47b;border-radius:13px;box-shadow:0 4px 0 #d7b47b}
+.stage7-die span{align-self:center;justify-self:center;width:9px;height:9px;border-radius:50%}.stage7-die .pip{background:#48165f}
+.stage7-card{margin:14px 0;padding:17px;border:3px solid #e9b64b;border-radius:16px;text-align:center;background:linear-gradient(145deg,#71377d,#48165f);color:#fffdf5;box-shadow:0 4px 0 #32143e33;overflow-wrap:anywhere}
+.stage7-card.mystery{background:linear-gradient(145deg,#ffdc78,#e9a936);color:#48213c;border-color:#b77b24}
+.stage7-card-type{font-size:.72rem;text-transform:uppercase;letter-spacing:.13em;font-weight:900}.stage7-card h3{color:inherit;margin:8px 0;border:0}.stage7-card p{color:inherit;margin:0;font-size:.95rem;line-height:1.45}
+.stage7-card.card-reveal{animation:stage7-flip .55s ease-out both}@keyframes stage7-flip{0%{transform:perspective(650px) rotateY(-90deg);opacity:.4}100%{transform:perspective(650px) rotateY(0);opacity:1}}
+.ticket-change{display:inline-block;margin-left:auto;padding:3px 7px;border-radius:8px;font-weight:900;white-space:nowrap;animation:stage7-ticket 1.8s ease both}.ticket-change.gain{background:#d9f3e3;color:#155b3c}.ticket-change.loss{background:#fbe0e0;color:#a91730}@keyframes stage7-ticket{0%{opacity:0;transform:translateY(8px)}15%,75%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.stage7-card.card-reveal,.ticket-change{animation:none!important}}

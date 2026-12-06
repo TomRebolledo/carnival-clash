@@ -23,7 +23,7 @@ const cards = {
   10:["Carnival Showdown","Everyone rolls. Unique highest roll wins 3 tickets; tied highest awards nothing."]
 };
 let busy=false, refreshing=false, latest=null, animating=false;
-let pendingRefresh=null, actionKey=null;
+let pendingRefresh=null, actionKey=null, latestScores=null;
 function stateKey(s){return JSON.stringify([s.ready,s.status,s.phase,s.current_seat,s.my_seat,s.round_number,s.pending_kind,s.pending_card,s.tiebreak_seats,s.players.map(p=>[p.seat,p.name])]);}
 const positions = [[15,18],[38.5,18],[61.5,18],[85,18],[85,39],[85,60],[85,86],[62,90],[38,90],[14,86],[14,60],[14,39]];
 function status(message){const el=$("status");el.textContent=message;el.hidden=!message;}
@@ -80,8 +80,7 @@ function makeActions(s){
   const kind=s.pending_kind,card=s.pending_card;
   if(kind==="challenge"){
     const [name,description]=cards[card]||["Unknown card","Contact the host."];
-    const h=document.createElement("h3");h.textContent=`Challenge: ${name}`;
-    const p=document.createElement("p");p.textContent=description;$("actions").append(h,p);
+    // Challenge instructions are displayed in the shared card panel.
   }
   const resolve=(choice=null,target=null)=>rpc("carnival_game_action",{p_code:code,p_action:"resolve",p_choice:choice,p_target:target});
   if(kind==="parity"||(kind==="challenge"&&card===4)){
@@ -103,6 +102,41 @@ function paintPawns(s){
     const pawn=document.createElement("div");pawn.className="pawn";pawn.style.backgroundColor=p.color;pawn.title=p.name;pawn.dataset.seat=p.seat;pawn.setAttribute("aria-label",p.name);if(p.seat===s.current_seat&&s.phase!=="finished")pawn.classList.add("active-pawn");target.append(pawn);
   });
 }
+const reducedMotion=()=>document.hidden||matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const pipPositions=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+function showDie(value){
+  const die=$("stage7-die");die.replaceChildren();
+  for(let i=0;i<9;i++){const pip=document.createElement("span");if(pipPositions[value].includes(i))pip.className="pip";die.append(pip);}
+  die.setAttribute("aria-label",`Die: ${value}`);
+}
+async function revealDie(value,name){
+  const panel=$("stage7-roll");panel.hidden=false;$("stage7-roll-label").textContent=`${name} rolled…`;
+  if(!reducedMotion())for(let i=0;i<7;i++){showDie(i%6+1);await pause(75);}
+  showDie(value);$("stage7-roll-label").textContent=`${name} rolled ${value}!`;
+  if(!reducedMotion())await pause(350);
+}
+function cardDetails(s){
+  if(s.pending_kind==="challenge"&&cards[s.pending_card])return ["Challenge",...cards[s.pending_card]];
+  const match=String(s.last_event||"").match(/Mystery Tent\. (.+?): ([+-]?\d+) tickets\./);
+  if(match)return ["Mystery",match[1],Number(match[2])===0?"No ticket change.":`${match[2]} tickets (minimum balance: 0).`];
+  return null;
+}
+function showCard(details,animate=false){
+  const panel=$("stage7-card");panel.hidden=!details;if(!details)return;
+  const key=JSON.stringify(details);if(panel.dataset.key===key&&!animate)return;
+  panel.dataset.key=key;panel.className=`stage7-card ${details[0].toLowerCase()}`;
+  $("stage7-card-type").textContent=details[0]+" Card";$("stage7-card-name").textContent=details[1];$("stage7-card-description").textContent=details[2];
+  if(animate&&!reducedMotion()){void panel.offsetWidth;panel.classList.add("card-reveal");}
+}
+function rewardChanges(previous,s){
+  if(!previous?.ready||!s.ready||!Array.isArray(previous.tickets)||!Array.isArray(s.tickets))return;
+  s.players.forEach(p=>{const delta=s.tickets[p.seat-1]-previous.tickets[p.seat-1];if(!delta)return;
+    const row=$("players").querySelector(`[data-seat="${p.seat}"]`);if(!row)return;
+    const badge=document.createElement("span");badge.className=`ticket-change ${delta>0?"gain":"loss"}`;badge.textContent=`${delta>0?"+":"−"}${Math.abs(delta)} 🎟️`;row.append(badge);
+    setTimeout(()=>badge.remove(),1800);
+  });
+}
 async function animateMovement(previous,s){
   if(!previous?.ready||!s.ready||!Array.isArray(previous.positions)||!Array.isArray(s.positions)||document.hidden||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const changed=s.players.filter(p=>previous.positions[p.seat-1]!==s.positions[p.seat-1]);
@@ -114,6 +148,7 @@ async function animateMovement(previous,s){
   if(!original||!Element.prototype.animate)return;
   animating=true;actionKey=null;$("roll").disabled=true;$("actions").replaceChildren();
   $("event").textContent=`${p.name} rolled ${steps} — moving to ${spaces[to][0]}…`;
+  await revealDie(steps,p.name);
   const moving=document.createElement("div");moving.className="pawn moving-pawn";moving.style.backgroundColor=p.color;
   const br=board.getBoundingClientRect(),pr=original.getBoundingClientRect();
   moving.style.left=`${(pr.left+pr.width/2-br.left)/br.width*100}%`;moving.style.top=`${(pr.top+pr.height/2-br.top)/br.height*100}%`;
@@ -132,15 +167,20 @@ function namedEvent(event, players){
 }
 function render(s){
   latest=s;$("room-code").textContent=s.code;
+  const oldScores=latestScores;
+  const scoreKey=JSON.stringify([s.players,s.tickets,s.current_seat,s.phase==="finished",s.my_seat]);
+  if(oldScores!==scoreKey){latestScores=scoreKey;
   $("players").replaceChildren();
   s.players.forEach(p=>{
     const li=document.createElement("li"),dot=document.createElement("span");dot.className="dot";dot.style.backgroundColor=p.color;
+    li.dataset.seat=p.seat;
     const points=s.ready&&Array.isArray(s.tickets)?s.tickets[p.seat-1]:0;
     li.append(dot,document.createTextNode(`${p.name}${p.seat===s.my_seat?" (you)":""}: ${points} 🎟️`));
     if(s.ready&&s.phase!=="finished"&&p.seat===s.current_seat)li.classList.add("is-active");
     if(p.seat===s.my_seat)li.classList.add("is-me");
     $("players").append(li);
   });
+  }
   paintPawns(s);
   $("round").textContent=s.ready?`Round ${Math.min(s.round_number,s.max_rounds)} of ${s.max_rounds}`:"";
   const active=s.players.find(p=>p.seat===s.current_seat);
@@ -156,8 +196,16 @@ function refresh(){
   refreshing=true;
   pendingRefresh=(async()=>{
     try{const next=await rpc("get_carnival_board",{p_code:code});
-      try{await animateMovement(latest,next);}catch(e){console.warn("Animation skipped",e);}
-      render(next);
+      const previous=latest;
+      const moved=previous?.ready&&next.ready&&JSON.stringify(previous.positions)!==JSON.stringify(next.positions);
+      if(moved){$("stage7-card").hidden=true;}
+      try{await animateMovement(previous,next);}catch(e){console.warn("Animation skipped",e);}
+      const details=cardDetails(next);
+      const newCard=!!details&&!!previous&&JSON.stringify(cardDetails(previous))!==JSON.stringify(details);
+      showCard(details,newCard);
+      if(newCard&&!reducedMotion()){animating=true;$("roll").disabled=true;$("actions").querySelectorAll("button").forEach(b=>b.disabled=true);await pause(550);animating=false;}
+      if(next.phase==="move")$("stage7-roll").hidden=true;
+      render(next);rewardChanges(previous,next);
     }catch(e){console.error(e);status(e.message||"Unable to load board.");}
     finally{refreshing=false;pendingRefresh=null;}
   })();
