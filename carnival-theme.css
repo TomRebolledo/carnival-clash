@@ -79,3 +79,13 @@ body{min-height:100vh;min-height:100dvh;background-repeat:no-repeat;background-s
 .controls>button:active:not(:disabled),#actions button:active:not(:disabled){transform:none;box-shadow:0 2px 0 #861c35}
 #actions button:active:not(:disabled){box-shadow:0 2px 0 #155b3c}
 @media(prefers-reduced-motion:reduce){.brand-home{transition:none}}
+
+/* Stage 6.13: tactile visual surface, stationary hit target. */
+.primary,.controls>button,#actions button{position:relative;isolation:isolate;--face-top:#f44846;--face-bottom:#c91f35;--face-shadow:#861c35;background:transparent;box-shadow:none;transform:none;filter:none;touch-action:manipulation;transition:none}
+#actions button{--face-top:#36ac75;--face-bottom:#218453;--face-shadow:#155b3c}
+.primary::before,.controls>button::before,#actions button::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:linear-gradient(var(--face-top),var(--face-bottom));box-shadow:0 4px 0 var(--face-shadow);transition:transform .15s,box-shadow .15s,filter .15s}
+.primary:hover:not(:disabled),.controls>button:hover:not(:disabled),#actions button:hover:not(:disabled),.primary:active:not(:disabled),.controls>button:active:not(:disabled),#actions button:active:not(:disabled){transform:none;box-shadow:none;filter:none}
+@media(hover:hover) and (pointer:fine){.primary:hover:not(:disabled)::before,.controls>button:hover:not(:disabled)::before,#actions button:hover:not(:disabled)::before{transform:translateY(-1px);box-shadow:0 5px 0 var(--face-shadow);filter:brightness(1.07)}}
+.primary:active:not(:disabled)::before,.controls>button:active:not(:disabled)::before,#actions button:active:not(:disabled)::before{transform:translateY(2px);box-shadow:0 2px 0 var(--face-shadow)}
+.primary:disabled,.controls>button:disabled,#actions button:disabled{background:transparent;box-shadow:none;transform:none}
+@media(prefers-reduced-motion:reduce){.primary::before,.controls>button::before,#actions button::before{transition:none;transform:none!important}}
