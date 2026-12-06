@@ -12,3 +12,5 @@
 @keyframes victory-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes confetti-fall{0%{opacity:0;transform:translateY(0) rotate(0)}10%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate(var(--drift),105vh) rotate(620deg)}}
 @media(prefers-reduced-motion:reduce){.celebrating .victory-trophy,.celebrating .victory-hero h2,.celebrating .victory-hero #winner-score,.celebrating .victory-row,.celebrating .victory-row .bar>div{animation:none}.victory-confetti{display:none}}
+
+.rematch-actions{margin:22px 0 8px;text-align:center}.rematch-actions .primary{width:100%;border:0;border-radius:12px;font:inherit;font-weight:750;cursor:pointer}.rematch-actions p{color:var(--muted);font-size:.875rem;margin:12px 0 0}.rematch-actions p:empty{display:none}

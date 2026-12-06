@@ -34,4 +34,16 @@ function standings(s){
  players.forEach((p,i)=>{if(i===1||i>0&&p.score!==players[i-1].score)rank=i+1;const row=element('li','victory-row'+(p.winner?' champion':'')),dot=element('span','victory-dot'),name=element('div','victory-name'),bar=element('div','bar'),fill=element('div','');dot.style.backgroundColor=p.color;fill.style.width=`${100*p.score/max}%`;fill.style.background=p.color;bar.append(fill);name.append(element('strong','',p.name+(p.winner?' · Winner':'')),bar);const score=element('strong','',String(p.score));row.append(element('span','rank',`${rank}.`),dot,name,score);if(animate){row.style.setProperty('--delay',`${350+i*120}ms`);countUp(score,p.score,'',350+i*120);}$('standings').append(row);});
  $('status').hidden=true;$('victory-content').hidden=false;if(animate)confetti();
 }
-(async()=>{try{if(local){standings(LocalCarnival.get());return;}if(!/^[A-Z0-9]{6}$/.test(code))throw Error('Missing room code.');const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);const session=await client.auth.getSession();if(session.error)throw session.error;if(!session.data.session){const auth=await client.auth.signInAnonymously();if(auth.error)throw auth.error;}const {data,error}=await client.rpc('get_carnival_board',{p_code:code});if(error)throw error;standings(data);}catch(e){$('status').textContent=e.message||'Unable to load final standings.';}})();
+(async()=>{try{if(local){standings(LocalCarnival.get());setupRematch(null,true);return;}if(!/^[A-Z0-9]{6}$/.test(code))throw Error('Missing room code.');const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);const session=await client.auth.getSession();if(session.error)throw session.error;if(!session.data.session){const auth=await client.auth.signInAnonymously();if(auth.error)throw auth.error;}const {data,error}=await client.rpc('get_carnival_board',{p_code:code});if(error)throw error;standings(data);setupRematch(client,data.is_host);}catch(e){$('status').textContent=e.message||'Unable to load final standings.';}})();
+
+function setupRematch(client,host){
+ const button=$('rematch'),status=$('rematch-status');let busy=false,leaving=false,timer;
+ const go=next=>{leaving=true;clearInterval(timer);location.assign(next);};
+ const label=t=>{const face=button.querySelector('.ui-face');(face||button).textContent=t;};
+ button.hidden=!host;
+ if(!host)status.textContent='Waiting for the host to start a rematch…';
+ async function request(start){const {data,error}=await client.rpc('carnival_rematch',{p_code:code,p_start:start});if(error)throw error;return data;}
+ async function check(){if(busy||leaving)return;busy=true;try{const next=await request(false);if(next){button.hidden=false;label('Join Rematch');status.textContent='A rematch is ready.';if(!host)go('board.html?room='+encodeURIComponent(next));}}catch(e){status.textContent='Rematch unavailable: '+(e.message||'Try again.');}finally{busy=false;}}
+ button.addEventListener('click',async()=>{if(busy||leaving)return;busy=true;button.disabled=true;try{if(local){LocalCarnival.rematch();go('board.html?local=1');return;}const next=await request(host);if(next)go('board.html?room='+encodeURIComponent(next));else throw Error('Rematch not ready.');}catch(e){status.textContent=e.message||'Unable to start rematch.';}finally{busy=false;if(!leaving)button.disabled=false;}});
+ if(client){check();timer=setInterval(check,2500);window.addEventListener('pagehide',()=>clearInterval(timer),{once:true});}
+}
