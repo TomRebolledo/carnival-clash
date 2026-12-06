@@ -1,1 +1,14 @@
 .victory-page .shell{max-width:640px}.victory-page .panel{margin-top:12px}.victory-hero{text-align:center}.victory-trophy{width:112px;display:block;margin:16px auto}.victory-hero h2{font-size:clamp(1.5rem,5vw,2.2rem);overflow-wrap:anywhere}.victory-hero p{color:var(--muted);margin:4px 0}.victory-hero #winner-score{font-size:1.6rem;color:var(--success)}.victory-dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid var(--line);flex:none}.victory-page #standings{list-style:none;padding:0;margin:0;display:grid;gap:10px}.victory-row{display:grid;grid-template-columns:2rem 14px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px}.victory-row.champion{border-color:#c99b35;background:var(--warm)}.victory-name{min-width:0;overflow-wrap:anywhere}.victory-row .bar{height:8px;margin-top:5px}.victory-row .rank{color:var(--muted);font-weight:700}.victory-page .results-nav{justify-content:space-between}.victory-page .site-footer{display:block}.victory-page [hidden]{display:none!important}
+
+/* One-time celebration; never intercept navigation. */
+.celebrating .victory-trophy{animation:trophy-enter 850ms both;filter:drop-shadow(0 0 12px #eab95666)}
+.celebrating .victory-hero h2,.celebrating .victory-hero #winner-score{animation:victory-rise 550ms 180ms both}
+.celebrating .victory-row{animation:victory-rise 450ms var(--delay) both}
+.celebrating .victory-row .bar>div{transform-origin:left;animation:victory-fill 1000ms var(--delay) both}
+.victory-confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1000}
+.victory-confetti i{position:absolute;top:-20px;left:var(--x);width:8px;height:13px;border-radius:2px;animation:confetti-fall var(--duration) var(--delay) ease-in both}
+@keyframes trophy-enter{0%{opacity:0;transform:translateY(18px) scale(.65)}55%{opacity:1;transform:translateY(-7px) scale(1.1)}78%{transform:translateY(2px) scale(.97)}100%{transform:none}}
+@keyframes victory-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes victory-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes confetti-fall{0%{opacity:0;transform:translateY(0) rotate(0)}10%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate(var(--drift),105vh) rotate(620deg)}}
+@media(prefers-reduced-motion:reduce){.celebrating .victory-trophy,.celebrating .victory-hero h2,.celebrating .victory-hero #winner-score,.celebrating .victory-row,.celebrating .victory-row .bar>div{animation:none}.victory-confetti{display:none}}
