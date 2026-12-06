@@ -1,5 +1,6 @@
 "use strict";
 const $ = id => document.getElementById(id);
+const localMode = new URLSearchParams(location.search).has("local");
 const code = (new URLSearchParams(location.search).get("room") || "").trim().toUpperCase();
 const configOK = typeof SUPABASE_URL === "string" && typeof SUPABASE_PUBLISHABLE_KEY === "string" && !SUPABASE_URL.includes("YOUR_PROJECT_REF") && !SUPABASE_PUBLISHABLE_KEY.includes("YOUR_SUPABASE_PUBLISHABLE_KEY");
 const client = configOK && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
@@ -25,14 +26,14 @@ const cards = {
 let busy=false, refreshing=false, latest=null, animating=false;
 let pendingRefresh=null, actionKey=null, latestScores=null;
 function stateKey(s){return JSON.stringify([s.ready,s.status,s.phase,s.current_seat,s.my_seat,s.round_number,s.pending_kind,s.pending_card,s.tiebreak_seats,s.players.map(p=>[p.seat,p.name])]);}
-const positions = [[15,15],[38.33,15],[61.67,15],[85,15],[85,38.33],[85,61.67],[85,85],[61.67,85],[38.33,85],[15,85],[15,61.67],[15,38.33]];
+const positions = [[15,23.5],[38.33,23.5],[61.67,23.5],[85,23.5],[85,46.83],[85,70.17],[85,93.5],[61.67,93.5],[38.33,93.5],[15,93.5],[15,70.17],[15,46.83]];
 function status(message){const el=$("status");el.textContent=message;el.hidden=!message;}
 function drawBoard(){
   const board = $("board");
   board.replaceChildren();
   const artwork = document.createElement("img");
   artwork.className = "board-art";
-  artwork.src = "carnival-board-web.webp?v=7.5";
+  artwork.src = "carnival-board-digital.svg?v=7.6";
   artwork.alt = "Carnival Clash illustrated board, twelve spaces clockwise from Entrance";
   board.append(artwork);
   // Centers in the actual artwork, expressed as percentages.
@@ -44,7 +45,7 @@ function drawBoard(){
     pawns.setAttribute("aria-label",spaces[index][0]);board.append(pawns);
   });
 }
-async function rpc(name,args){const {data,error}=await client.rpc(name,args);if(error)throw error;return data;}
+async function rpc(name,args){if(localMode)return name==="get_carnival_board"?LocalCarnival.get():LocalCarnival.action(args);const {data,error}=await client.rpc(name,args);if(error)throw error;return data;}
 async function signIn(){
   const {data,error}=await client.auth.getSession();if(error)throw error;
   if(!data.session){const result=await client.auth.signInAnonymously();if(result.error)throw result.error;}
@@ -99,7 +100,7 @@ function paintPawns(s){
   document.querySelectorAll(".pawns").forEach(el=>el.replaceChildren());
   if(s.ready&&Array.isArray(s.positions))s.players.forEach(p=>{
     const target=$(`pawns-${s.positions[p.seat-1]}`);if(!target)return;
-    const pawn=document.createElement("div");pawn.className="pawn";pawn.style.backgroundColor=p.color;pawn.title=p.name;pawn.dataset.seat=p.seat;pawn.textContent=p.seat;if(p.seat===s.my_seat)pawn.classList.add("my-pawn");pawn.setAttribute("aria-label",p.name);if(p.seat===s.current_seat&&s.phase!=="finished")pawn.classList.add("active-pawn");target.append(pawn);
+    const pawn=document.createElement("div");pawn.className="pawn";pawn.style.backgroundColor=p.color;pawn.title=p.name;pawn.dataset.seat=p.seat;pawn.textContent=p.seat;if(!localMode&&p.seat===s.my_seat)pawn.classList.add("my-pawn");pawn.setAttribute("aria-label",p.name);if(p.seat===s.current_seat&&s.phase!=="finished")pawn.classList.add("active-pawn");target.append(pawn);
   });
 }
 const reducedMotion=()=>document.hidden||matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -149,7 +150,7 @@ async function animateMovement(previous,s){
   animating=true;actionKey=null;$("roll").disabled=true;$("actions").replaceChildren();
   $("event").textContent=`${p.name} rolled ${steps} — moving to ${spaces[to][0]}…`;
   await revealDie(steps,p.name);
-  const moving=document.createElement("div");moving.className="pawn moving-pawn";moving.style.backgroundColor=p.color;moving.textContent=p.seat;moving.classList.add("active-pawn");if(p.seat===s.my_seat)moving.classList.add("my-pawn");
+  const moving=document.createElement("div");moving.className="pawn moving-pawn";moving.style.backgroundColor=p.color;moving.textContent=p.seat;moving.classList.add("active-pawn");if(!localMode&&p.seat===s.my_seat)moving.classList.add("my-pawn");
   const br=board.getBoundingClientRect(),pr=original.getBoundingClientRect();
   moving.style.left=`${(pr.left+pr.width/2-br.left)/br.width*100}%`;moving.style.top=`${(pr.top+pr.height/2-br.top)/br.height*100}%`;
   original.style.visibility="hidden";board.append(moving);
@@ -166,7 +167,7 @@ function namedEvent(event, players){
   return String(event || "").replace(/\bplayer\s+([1-4])\b/gi, (match, seat) => players.find(p => Number(p.seat) === Number(seat))?.name || match);
 }
 function render(s){
-  latest=s;$("room-code").textContent=s.code;
+  latest=s;$("room-code").textContent=localMode?"Play":s.code;
   const oldScores=latestScores;
   const scoreKey=JSON.stringify([s.players,s.tickets,s.current_seat,s.phase==="finished",s.my_seat]);
   if(oldScores!==scoreKey){latestScores=scoreKey;
@@ -175,9 +176,9 @@ function render(s){
     const li=document.createElement("li"),dot=document.createElement("span");dot.className="dot";dot.style.backgroundColor=p.color;dot.textContent=p.seat;
     li.dataset.seat=p.seat;
     const points=s.ready&&Array.isArray(s.tickets)?s.tickets[p.seat-1]:0;
-    li.append(dot,document.createTextNode(`${p.name}${p.seat===s.my_seat?" (you)":""}: ${points} 🎟️`));
+    li.append(dot,document.createTextNode(`${p.name}${!localMode&&p.seat===s.my_seat?" (you)":""}: ${points} 🎟️`));
     if(s.ready&&s.phase!=="finished"&&p.seat===s.current_seat)li.classList.add("is-active");
-    if(p.seat===s.my_seat)li.classList.add("is-me");
+    if(!localMode&&p.seat===s.my_seat)li.classList.add("is-me");
     $("players").append(li);
   });
   }
@@ -199,7 +200,7 @@ function render(s){
 }
 function refresh(){
   if(pendingRefresh)return pendingRefresh;
-  if(!client||!code||busy)return Promise.resolve();
+  if((!localMode&&(!client||!code))||busy)return Promise.resolve();
   refreshing=true;
   pendingRefresh=(async()=>{
     try{const next=await rpc("get_carnival_board",{p_code:code});
@@ -237,6 +238,7 @@ async function act(fn){
 setButtonFace($("roll"),$("roll").textContent);
 $("roll").addEventListener("click",()=>act(()=>rpc("carnival_game_action",{p_code:code,p_action:"move"})));
 $("results-link").href = `results.html?room=${encodeURIComponent(code)}`;
+if(localMode){$("results-link").href="local-stats.html";document.querySelector(".room-head h2").innerHTML="Local <span id=room-code>Play</span>";document.querySelector("footer").textContent="🎡 CARNIVAL CLASH · LOCAL EDITION";document.querySelector(".rules-body p:last-child").textContent="Share the device and pass it to the next player after each turn.";}
 drawBoard();
 // Animate the layout wrapper, not the buttons or their hit targets.
 const turnWrapper=$("turn-transition"), turnContent=$("turn-content");
@@ -258,6 +260,7 @@ if(typeof ResizeObserver!=="undefined"){
   observer.observe(turnContent);
 }
 (async()=>{
+  if(localMode){await refresh();return;}
   if(!/^[A-Z0-9]{6}$/.test(code)){status("Missing room code. Return to the lobby.");return;}
   if(!client){status("Configure Supabase in supabase-config.js.");return;}
   try{await signIn();await refresh();setInterval(refresh,1500);}
