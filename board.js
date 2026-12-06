@@ -36,7 +36,7 @@ function drawBoard(){
   board.replaceChildren();
   const artwork = document.createElement("img");
   artwork.className = "board-art";
-  artwork.src = "carnival-board-digital.svg?v=7.7";
+  artwork.src = "carnival-board-digital.svg?v=7.8";
   artwork.alt = "Carnival Clash illustrated board, twelve spaces clockwise from Entrance";
   board.append(artwork);
 
@@ -161,6 +161,7 @@ async function animateMovement(previous,s){
       const [x,y]=pawnPoint((from+i)%12,p.seat),left=`${x}%`,top=`${y}%`;
       const a=original.animate([
         {left:original.style.left,top:original.style.top,transform:"translate(-50%,-50%)"},
+        {left,top,transform:"translate(-50%,-85%) scale(1.15)",offset:.65},
         {left,top,transform:"translate(-50%,-50%)"}
       ],{duration:450,easing:"ease-in-out",fill:"forwards"});
       try{await a.finished;}finally{original.style.left=left;original.style.top=top;a.cancel();}
