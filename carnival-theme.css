@@ -239,3 +239,9 @@ input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{o
 @media(prefers-reduced-motion:reduce){#lobby .share .secondary.ui-button .ui-face{transition:none!important}}
 
 #group-dice[hidden],#stage7-die[hidden]{display:none!important}#stage7-roll:has(#group-dice:not([hidden])){flex-direction:column;align-items:stretch}#group-dice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.contest-player{display:grid;justify-items:center;gap:7px;padding:8px 4px;border:2px solid transparent;border-radius:12px;text-align:center;overflow-wrap:anywhere;min-width:0;font-size:.85rem}.contest-player.contest-high{border-color:var(--accent);background:var(--panel)}
+
+/* Destination navigation */
+.top-nav a[hidden],.results-nav a[hidden]{display:none!important}
+.panel .game-footer-nav,.results-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.panel .game-footer-nav a,.results-nav a{flex:1 1 auto;white-space:nowrap}
+@media(max-width:360px){.panel .game-footer-nav a,.results-nav a{flex:1 1 100%}}

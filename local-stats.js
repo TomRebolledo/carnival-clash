@@ -3,6 +3,9 @@ const $=id=>document.getElementById(id);
 function node(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;}
 try{
  const s=LocalCarnival.get(), complete=s.phase==='finished';
+ $('victory-link').href='victory.html?local=1';
+ $('victory-link').hidden=!(complete&&s.players.some(p=>Number(p.seat)===Number(s.winner_seat)));
+ $('back').href='board.html?local=1'+(complete?'&review=1':'');
  $('players-count').textContent=s.players.length;
  $('rounds').textContent=s.max_rounds;
  $('target').textContent=complete?'Unknown':'Pending';

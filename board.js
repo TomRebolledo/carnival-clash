@@ -221,7 +221,7 @@ function namedEvent(event, players){
   return String(event || "").replace(/\bplayer\s+([1-4])\b/gi, (match, seat) => players.find(p => Number(p.seat) === Number(seat))?.name || match);
 }
 function render(s){
-  latest=s;$("room-code").textContent=localMode?"Play":s.code;
+  latest=s;$("victory-link").hidden=!(s.ready&&s.phase==="finished"&&s.players.some(p=>Number(p.seat)===Number(s.winner_seat)));$("room-code").textContent=localMode?"Play":s.code;
   const oldScores=latestScores;
   const scoreKey=JSON.stringify([s.players,s.tickets,s.current_seat,s.phase==="finished",s.my_seat]);
   if(oldScores!==scoreKey){latestScores=scoreKey;
@@ -302,6 +302,7 @@ async function act(fn){
 }
 setButtonFace($("roll"),$("roll").textContent);
 $("roll").addEventListener("click",()=>act(()=>rpc("carnival_game_action",{p_code:code,p_action:"move"})));
+$("victory-link").href=localMode?"victory.html?local=1":`victory.html?room=${encodeURIComponent(code)}`;
 $("results-link").href = `results.html?room=${encodeURIComponent(code)}`;
 if(localMode){$("results-link").href="local-stats.html";document.querySelector(".room-head h2").innerHTML="Local <span id=room-code>Play</span>";document.querySelector(".rules-body p:last-child").textContent="Share the device and pass it to the next player after each turn.";}
 drawBoard();

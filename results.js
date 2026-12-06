@@ -10,6 +10,9 @@ function duration(ms){if(ms===null||!Number.isFinite(ms)||ms<0)return "—";cons
 function render(data){
  $("room-code").textContent=data.code;
  const complete=data.phase==="finished";
+ $("victory-link").href=`victory.html?room=${encodeURIComponent(code)}`;
+ $("victory-link").hidden=!(complete&&data.players.some(p=>Number(p.seat)===Number(data.winner_seat)));
+ $("back").href=`board.html?room=${encodeURIComponent(code)}${complete?"&review=1":""}`;
  const start=data.started_at?Date.parse(data.started_at):NaN;
  const end=data.finished_at?Date.parse(data.finished_at):Date.now();
  const elapsed=Number.isFinite(start)?Math.max(0,end-start):null;
